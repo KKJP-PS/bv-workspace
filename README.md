@@ -5,7 +5,7 @@ Static pilot portal for the BlendVision team.
 ## Current links
 
 - [BV Dashboard](https://kkjp-ps.github.io/bv-dashboard/)
-- Pricing Simulator is currently hosted separately and opened from the Workspace.
+- [Pricing Simulator](https://kkjp-ps.github.io/bv-workspace/calculator.html) is published as a static BV Workspace page.
 
 ## Safety
 

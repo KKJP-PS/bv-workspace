@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BV Workspace — 料金シミュレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#f2f4f8;color:#1a1d23;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+.page{max-width:980px;margin:0 auto;padding:24px 18px 80px;}
+ 
+/* Header */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:18px;border-bottom:2px solid #dde2ea;}
+.logo{display:flex;align-items:center;gap:11px;}
+.lm{width:42px;height:42px;background:linear-gradient(135deg,#0a84c8,#00b4a0);border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff;flex-shrink:0;}
+.lt{font-size:15px;font-weight:700;color:#1a1d23;}.ls{font-size:12px;color:#8a96a8;}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.rate-row{display:flex;align-items:center;gap:6px;font-size:13px;color:#8a96a8;}
+.rate-row input{width:68px;font-size:13px;padding:5px 8px;border:1.5px solid #dde2ea;border-radius:6px;background:#fff;color:#1a1d23;font-family:'DM Sans',sans-serif;text-align:center;}
+.rate-row input:focus{outline:none;border-color:#0a84c8;}
+.cg{display:flex;background:#fff;border:1.5px solid #dde2ea;border-radius:8px;overflow:hidden;}
+.cb{padding:6px 13px;font-size:13px;font-weight:500;background:none;border:none;cursor:pointer;color:#8a96a8;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;}
+.cb.on{background:#0a84c8;color:#fff;}
+.cb:hover:not(.on){background:#f2f4f8;color:#1a1d23;}
+.csep{width:1.5px;background:#dde2ea;}
+ 
+/* Big nav tabs */
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid #dde2ea;border-radius:12px;overflow:hidden;margin-bottom:24px;}
+.nb{padding:14px 0;text-align:center;font-size:16px;font-weight:600;background:#fff;border:none;cursor:pointer;color:#8a96a8;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.nb.on{background:#0a84c8;color:#fff;}
+.nb:hover:not(.on){background:#f2f4f8;color:#1a1d23;}
+.tp{display:none;}.tp.on{display:block;}
+ 
+/* Two-column layout */
+.cols{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start;}
+@media(max-width:720px){.cols{grid-template-columns:1fr;}}
+.left{display:flex;flex-direction:column;gap:12px;}
+.right{position:sticky;top:16px;display:flex;flex-direction:column;gap:10px;}
+ 
+/* Cards */
+.card{background:#fff;border:1.5px solid #dde2ea;border-radius:12px;padding:16px 18px;}
+.card-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a96a8;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #edf0f5;}
+ 
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px;}
+@media(max-width:600px){.g3,.g4{grid-template-columns:1fr 1fr;}}
+ 
+/* Fields */
+.f{display:flex;flex-direction:column;gap:4px;}
+.f label{font-size:12px;font-weight:600;color:#4a5568;}
+.f input,.f select{font-size:14px;padding:8px 10px;border:1.5px solid #dde2ea;border-radius:8px;background:#fff;color:#1a1d23;width:100%;font-family:'DM Sans',sans-serif;transition:border-color .15s;-webkit-appearance:none;appearance:none;}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath fill='%238a96a8' d='M5 7L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;}
+.f input:focus,.f select:focus{outline:none;border-color:#0a84c8;box-shadow:0 0 0 3px rgba(10,132,200,.1);}
+.f input.auto{background:#f7f8fb;color:#4a5568;border-style:dashed;cursor:text;}
+.f input.auto:focus{background:#fff;border-style:solid;}
+.hint{font-size:11px;color:#8a96a8;margin-top:2px;}
+ 
+/* Encoding chips */
+.enc-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;}
+.ec{padding:7px 14px;border:1.5px solid #dde2ea;border-radius:18px;cursor:pointer;background:#fff;font-size:13px;font-weight:600;color:#4a5568;transition:all .15s;user-select:none;}
+.ec.on{background:#e8f4fd;border-color:#0a84c8;color:#0a84c8;}
+.ec:hover:not(.on){background:#f2f4f8;}
+.enc-settings{margin:-2px 0 12px;border:1px solid #e4e8ef;border-radius:9px;background:#fafbfc;}
+.enc-settings summary{cursor:pointer;padding:9px 11px;font-size:12px;font-weight:600;color:#4a5568;list-style:none;display:flex;justify-content:space-between;gap:12px;}
+.enc-settings summary::-webkit-details-marker{display:none;}
+.enc-settings summary::before{content:'＋';color:#0a84c8;margin-right:6px;}
+.enc-settings[open] summary::before{content:'−';}
+.enc-settings-body{padding:2px 11px 11px;}
+ 
+/* Checkbox */
+.chk-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.chk-row input[type=checkbox]{width:16px;height:16px;accent-color:#0a84c8;cursor:pointer;flex-shrink:0;}
+.chk-row label{font-size:14px;font-weight:500;color:#4a5568;cursor:pointer;}
+ 
+/* Divider */
+.div{height:1.5px;background:#dde2ea;margin:14px 0;}
+ 
+/* Month toggle (small) */
+.mtog{display:flex;background:#f2f4f8;border-radius:8px;overflow:hidden;margin-bottom:12px;}
+.mt{flex:1;padding:7px 0;text-align:center;font-size:12px;font-weight:600;color:#8a96a8;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.mt.on{background:#0a84c8;color:#fff;border-radius:6px;}
+
+/* One: VOD / Live mode */
+.one-mode-tog{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.omt{padding:13px 16px;border:1.5px solid #dde2ea;border-radius:10px;background:#fff;color:#4a5568;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left;transition:all .15s;}
+.omt strong{display:block;font-size:15px;margin-bottom:2px;}
+.omt span{display:block;font-size:11px;color:#8a96a8;font-weight:400;}
+.omt.on{border-color:#0a84c8;background:#f0f8ff;color:#0a84c8;box-shadow:0 0 0 2px rgba(10,132,200,.08);}
+.one-mode-panel{display:none;flex-direction:column;gap:12px;}
+.one-mode-panel.on{display:flex;}
+.mode-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:12px;background:#e8f4fd;color:#0a84c8;margin-bottom:8px;}
+.combined-box{margin-top:10px;padding:12px 14px;border:1.5px solid #b8e0d8;background:#f1fbf8;border-radius:9px;font-size:12px;color:#32645b;line-height:1.65;}
+.combined-box .cb-title{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#0a6b5e;margin-bottom:5px;}
+.combined-box .cb-price{font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:#0a6b5e;}
+.combined-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.combined-item{background:rgba(255,255,255,.72);border-radius:6px;padding:7px 9px;}
+.combined-item span{display:block;font-size:10px;color:#6c8e87;}
+.combined-item strong{font-family:'DM Mono',monospace;color:#1a1d23;}
+.fixed-assumption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f2f4f8;border:1px solid #dde2ea;border-radius:8px;padding:9px 11px;margin-bottom:6px;}
+.fixed-assumption strong{font-size:11px;color:#4a5568;}
+.fixed-assumption span{font-size:12px;font-family:'DM Mono',monospace;color:#1a1d23;}
+.cost-lines{margin-top:9px;background:rgba(255,255,255,.72);border-radius:7px;padding:7px 10px;}
+.cost-line{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(50,100,91,.10);}
+.cost-line:last-child{border-bottom:none;}
+.cost-line span{color:#6c8e87;}
+.cost-line strong{font-family:'DM Mono',monospace;color:#1a1d23;white-space:nowrap;}
+.cost-line.subtotal{border-top:1px solid #b8e0d8;margin-top:2px;padding-top:6px;}
+.cost-line.final span,.cost-line.final strong{color:#0a6b5e;font-weight:700;}
+ 
+/* Plan cards in right column */
+.plan-big{border-radius:12px;padding:14px 16px;margin-bottom:8px;}
+.plan-big.best{border:2px solid #0a84c8;background:#f0f8ff;}
+.plan-big.alt{border:2px solid #ef9f27;background:#fffbf0;}
+.pbadge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:9px;display:inline-block;margin-bottom:7px;}
+.best .pbadge{background:#0a84c8;color:#fff;}
+.alt .pbadge{background:#ef9f27;color:#fff;}
+.pname{font-size:13px;font-weight:700;color:#4a5568;margin-bottom:5px;}
+.pprice{font-size:24px;font-weight:700;font-family:'DM Mono',monospace;line-height:1.1;}
+.best .pprice{color:#0a84c8;}
+.alt .pprice{color:#c47800;}
+.pprice-sub{font-size:12px;font-family:'DM Mono',monospace;margin-top:3px;color:#8a96a8;}
+.best .pprice-sub{color:rgba(10,132,200,.7);}
+.alt .pprice-sub{color:rgba(196,120,0,.7);}
+.pnote{font-size:11px;color:#8a96a8;margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.07);}
+.pprice-usage{font-size:12px;color:#8a96a8;margin-top:3px;font-style:italic;}
+.plan-small{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid #dde2ea;border-radius:8px;background:#fff;font-size:13px;margin-bottom:6px;}
+.plan-small .ps-name{color:#8a96a8;font-weight:500;}
+.plan-small .ps-price{font-weight:700;font-family:'DM Mono',monospace;color:#1a1d23;}
+.plan-small .ps-sub{font-size:11px;color:#8a96a8;font-family:'DM Mono',monospace;}
+.insight-box{background:#f2f4f8;border:1.5px solid #dde2ea;border-radius:8px;padding:10px 13px;font-size:13px;color:#4a5568;line-height:1.55;}
+.insight-box strong{color:#1a1d23;}
+.insight-box.ok{background:#edfaf6;border-color:#9de8d8;color:#0a6b5e;}
+ 
+/* AiM */
+.aim-type-tog{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid #dde2ea;border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.att{padding:11px;text-align:center;font-size:14px;font-weight:600;background:#fff;border:none;cursor:pointer;color:#8a96a8;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.att.on{background:#0a84c8;color:#fff;}
+.att:hover:not(.on){background:#f2f4f8;color:#1a1d23;}
+.aim-plan-grid{display:grid;gap:8px;margin-bottom:14px;}
+.ap{border:1.5px solid #dde2ea;border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;transition:all .15s;}
+.ap.on{border-color:#0a84c8;background:#f0f8ff;}
+.ap:hover:not(.on){border-color:#b0bece;background:#f7f8fb;}
+.ap-name{font-size:13px;font-weight:700;margin-bottom:3px;}
+.ap-price{font-size:17px;font-weight:700;font-family:'DM Mono',monospace;color:#0a84c8;}
+.ap-sub{font-size:11px;color:#8a96a8;margin-top:2px;}
+.ap-cr{font-size:11px;color:#4a5568;margin-top:7px;padding-top:7px;border-top:1px solid #edf0f5;}
+.aim-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.amc{background:#fff;border:1.5px solid #dde2ea;border-radius:8px;padding:10px 12px;}
+.aml{font-size:10px;font-weight:700;color:#8a96a8;text-transform:uppercase;letter-spacing:.05em;}
+.amv{font-size:16px;font-weight:700;font-family:'DM Mono',monospace;color:#1a1d23;margin-top:3px;}
+ 
+/* Sliders */
+.sl-card{background:#fff;border:1.5px solid #dde2ea;border-radius:10px;overflow:hidden;}
+.sl-row{display:grid;grid-template-columns:130px 1fr 78px 68px;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #edf0f5;}
+.sl-row:last-child{border-bottom:none;}
+.sl-name{font-size:13px;font-weight:600;color:#1a1d23;}
+.sl-rate{font-size:10px;color:#8a96a8;margin-top:1px;}
+.sl-vb{text-align:right;}
+.sl-v{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;}
+.sl-u{font-size:10px;color:#8a96a8;}
+.sl-cr{font-size:11px;font-weight:700;font-family:'DM Mono',monospace;color:#0a84c8;text-align:right;}
+.sl-cr.warn{color:#ef9f27;}
+.sl-cr.over{color:#e84040;}
+@media(max-width:540px){.sl-row{grid-template-columns:100px 1fr 64px 56px;gap:6px;padding:8px 10px;}}
+ 
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:#dde2ea;border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:#0a84c8;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(10,132,200,.3);}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#0a84c8;border-radius:50%;border:2px solid #fff;}
+ 
+/* Credits bar */
+.cr-wrap{margin:12px 0;}
+.cr-head{display:flex;justify-content:space-between;margin-bottom:6px;}
+.cr-lbl{font-size:13px;font-weight:600;}
+.cr-pct{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;}
+.cr-track{height:9px;background:#dde2ea;border-radius:5px;overflow:hidden;margin-bottom:8px;}
+.cr-fill{height:100%;border-radius:5px;transition:width .3s;}
+.f-ok{background:linear-gradient(90deg,#00b4a0,#0a84c8);}
+.f-warn{background:linear-gradient(90deg,#ef9f27,#e85d00);}
+.f-over{background:linear-gradient(90deg,#e84040,#900);}
+.sbox{padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.6;}
+.s-ok{background:#edfaf6;color:#0a6b5e;border:1px solid #9de8d8;}
+.s-warn{background:#fffbf0;color:#7a4f00;border:1px solid #f7d07a;}
+.s-over{background:#fff0f0;color:#7a0000;border:1px solid #f4aaaa;}
+.addon{background:#fff9e6;border:1.5px solid #f7d07a;border-radius:8px;padding:11px 14px;font-size:13px;color:#7a4f00;margin-top:8px;line-height:1.7;}
+ 
+/* Annual box */
+.an-box{background:linear-gradient(135deg,#0a6ba8,#007b8f);border-radius:10px;padding:18px 20px;color:#fff;margin:10px 0;}
+.an-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:10px;}
+.an-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.an-label{font-size:11px;opacity:.7;margin-bottom:2px;}
+.an-val{font-size:17px;font-weight:700;font-family:'DM Mono',monospace;}
+.an-sub{font-size:11px;opacity:.65;margin-top:2px;}
+ 
+/* Conv breakdown */
+.cv-wrap{background:#fff;border:1.5px solid #dde2ea;border-radius:10px;overflow:hidden;}
+.cv-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #edf0f5;font-size:13px;}
+.cv-row:last-child{border-bottom:none;}
+.cv-k{color:#4a5568;}
+.cv-v{font-weight:700;color:#1a1d23;font-family:'DM Mono',monospace;}
+.note{background:#f7f8fb;border:1.5px solid #dde2ea;border-radius:8px;padding:9px 13px;font-size:13px;color:#4a5568;margin-bottom:10px;line-height:1.6;}
+.sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a96a8;margin:14px 0 10px;padding-bottom:6px;border-bottom:1px solid #edf0f5;}
+.sec:first-child{margin-top:0;}
+ 
+/* ── Quote button ── */
+.quote-btn{width:100%;margin-top:12px;padding:12px;background:#1a1d23;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.quote-btn:hover{background:#2d3748;}
+ 
+/* ── Modal overlay ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;border-radius:14px;width:100%;max-width:960px;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1.5px solid #dde2ea;}
+.modal-header h3{font-size:16px;font-weight:700;}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:#8a96a8;line-height:1;}
+.modal-body{display:grid;grid-template-columns:340px 1fr;min-height:500px;}
+@media(max-width:720px){.modal-body{grid-template-columns:1fr;}}
+.modal-inputs{padding:20px;border-right:1.5px solid #dde2ea;overflow-y:auto;max-height:80vh;}
+.modal-preview{padding:20px;overflow-y:auto;max-height:80vh;background:#f9fafb;}
+ 
+/* ── Quote form ── */
+.qf-sec{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a96a8;margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid #edf0f5;}
+.qf-sec:first-child{margin-top:0;}
+.qf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.qf-row.full{grid-template-columns:1fr;}
+.qf{display:flex;flex-direction:column;gap:3px;}
+.qf label{font-size:11px;font-weight:600;color:#4a5568;}
+.qf input,.qf select,.qf textarea{font-size:13px;padding:7px 9px;border:1.5px solid #dde2ea;border-radius:7px;background:#fff;color:#1a1d23;font-family:'DM Sans',sans-serif;width:100%;}
+.qf input:focus,.qf select:focus,.qf textarea:focus{outline:none;border-color:#0a84c8;}
+.qf textarea{resize:vertical;min-height:48px;}
+.addon-row{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr auto;gap:6px;margin-bottom:6px;align-items:center;}
+.addon-row input{font-size:12px;padding:6px 8px;}
+.addon-del{background:none;border:none;cursor:pointer;color:#8a96a8;font-size:16px;padding:0 4px;}
+.addon-del:hover{color:#e84040;}
+.add-row-btn{font-size:12px;color:#0a84c8;background:none;border:none;cursor:pointer;padding:4px 0;font-family:'DM Sans',sans-serif;}
+ 
+/* ── Print preview ── */
+.qp{font-family:'Hiragino Sans','Yu Gothic',sans-serif;font-size:12px;background:#fff;padding:24px;border:1px solid #dde2ea;border-radius:8px;}
+.qp-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #1a1d23;}
+.qp-logo{font-size:20px;font-weight:900;color:#1a1d23;}
+.qp-logo span{color:#0a84c8;}
+.qp-title{font-size:16px;font-weight:700;text-align:right;}
+.qp-meta{font-size:11px;color:#4a5568;text-align:right;margin-top:4px;line-height:1.8;}
+.qp-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;font-size:11px;}
+.qp-party-label{font-size:10px;color:#8a96a8;margin-bottom:3px;}
+.qp-party-name{font-size:13px;font-weight:700;}
+.qp-party-info{color:#4a5568;line-height:1.7;margin-top:2px;}
+.qp-subject{font-size:12px;margin-bottom:14px;padding:8px 12px;background:#f7f8fb;border-radius:6px;}
+.qp-subject span{font-weight:700;}
+.qp-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11px;}
+.qp-table th{background:#1a1d23;color:#fff;padding:7px 10px;text-align:left;font-weight:600;}
+.qp-table th:not(:first-child){text-align:right;}
+.qp-table td{padding:8px 10px;border-bottom:1px solid #edf0f5;}
+.qp-table td:not(:first-child){text-align:right;}
+.qp-table tr:last-child td{border-bottom:none;}
+.qp-totals{text-align:right;font-size:12px;margin-bottom:14px;}
+.qp-totals div{display:flex;justify-content:flex-end;gap:24px;padding:4px 0;}
+.qp-totals .grand{font-size:16px;font-weight:700;color:#0a84c8;border-top:2px solid #1a1d23;padding-top:8px;margin-top:4px;}
+.qp-breakdown{background:#f7f8fb;border-radius:6px;padding:10px 12px;font-size:11px;color:#4a5568;margin-bottom:14px;}
+.qp-breakdown div{display:flex;justify-content:space-between;padding:2px 0;}
+.qp-footer{font-size:10px;color:#8a96a8;border-top:1px solid #dde2ea;padding-top:10px;line-height:1.8;}
+.qp-sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;font-size:11px;}
+.qp-sign-box{border:1px solid #dde2ea;border-radius:6px;padding:10px;min-height:60px;}
+.print-btn{width:100%;padding:11px;background:#0a84c8;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:12px;}
+.print-btn:hover{background:#0872a8;}
+.qf-view-tog{display:flex;background:#f2f4f8;border-radius:7px;overflow:hidden;margin-bottom:14px;}
+.qvt{flex:1;padding:6px;text-align:center;font-size:12px;font-weight:600;color:#8a96a8;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.qvt.on{background:#1a1d23;color:#fff;border-radius:5px;}
+ 
+@media print{
+  body>*:not(#print-area){display:none!important;}
+  #print-area{display:block!important;}
+  .qp{border:none;padding:0;}
+}
+ 
+ 
+/* ── Reverse Planner ── */
+.aim-mode-tog{display:inline-flex;background:#f2f4f8;border-radius:8px;overflow:hidden;margin-bottom:20px;border:1.5px solid #dde2ea;}
+.amt{padding:7px 18px;text-align:center;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;color:#8a96a8;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;}
+.amt.on{background:#1a1d23;color:#fff;border-radius:6px;}
+.amt:hover:not(.on){color:#1a1d23;}
+ 
+.rev-card{background:#fff;border:1.5px solid #dde2ea;border-radius:12px;padding:16px 18px;margin-bottom:12px;}
+.rev-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a96a8;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid #edf0f5;}
+.rev-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.rev-item{background:#f7f8fb;border-radius:8px;padding:10px 12px;}
+.rev-item .ri-label{font-size:11px;color:#8a96a8;margin-bottom:3px;}
+.rev-item .ri-max{font-size:15px;font-weight:700;color:#1a1d23;font-family:'DM Mono',monospace;}
+.rev-item .ri-rate{font-size:10px;color:#8a96a8;margin-top:1px;}
+.rev-item .ri-suggest{font-size:12px;color:#0a84c8;margin-top:4px;font-weight:600;}
+ 
+.rev-alloc{background:#f7f8fb;border-radius:8px;padding:12px 14px;margin-bottom:12px;}
+.rev-alloc-title{font-size:11px;font-weight:700;color:#4a5568;margin-bottom:10px;}
+.rev-alloc-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.rev-alloc-row:last-child{margin-bottom:0;}
+.rev-alloc-name{font-size:13px;color:#1a1d23;width:130px;flex-shrink:0;}
+.rev-alloc-bar-wrap{flex:1;height:6px;background:#dde2ea;border-radius:3px;overflow:hidden;}
+.rev-alloc-bar{height:100%;border-radius:3px;background:#0a84c8;transition:width .3s;}
+.rev-alloc-val{font-size:12px;font-weight:600;font-family:'DM Mono',monospace;color:#1a1d23;width:80px;text-align:right;flex-shrink:0;}
+.rev-alloc-cr{font-size:11px;color:#8a96a8;width:72px;text-align:right;flex-shrink:0;}
+ 
+.rev-per-user{background:linear-gradient(135deg,#0a6ba8,#007b8f);border-radius:10px;padding:14px 16px;color:#fff;margin-bottom:12px;}
+.rev-per-user .rpu-title{font-size:11px;font-weight:700;opacity:.75;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;}
+.rev-per-user-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.rpu-item .rpu-label{font-size:10px;opacity:.7;margin-bottom:2px;}
+.rpu-item .rpu-val{font-size:16px;font-weight:700;font-family:'DM Mono',monospace;}
+.rpu-item .rpu-sub{font-size:10px;opacity:.6;margin-top:1px;}
+ 
+.rev-warn{background:#fff0f0;border:1px solid #f4aaaa;border-radius:8px;padding:10px 14px;font-size:13px;color:#7a0000;margin-bottom:10px;}
+.rev-ok{background:#edfaf6;border:1px solid #9de8d8;border-radius:8px;padding:10px 14px;font-size:13px;color:#0a6b5e;margin-bottom:10px;}
+ 
+</style>
+</head>
+<body>
+<div class="page">
+ 
+<!-- Header -->
+<div class="hdr">
+  <div class="logo">
+    <div class="lm">BV</div>
+    <div><div class="lt">BlendVision</div><div class="ls" id="hdr-sub">Pricing Simulator</div></div>
+  </div>
+  <div class="hdr-right">
+    <div class="rate-row">
+      <span>¥/$</span>
+      <input type="number" id="fx" value="160" min="1" step="1" oninput="onFx()">
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#4a5568;cursor:pointer;margin-left:4px;">
+        <input type="checkbox" id="dual-chk" onchange="calc();renderAimPlans();updateAimMeta();calcAimCreds();" style="accent-color:#0a84c8;width:14px;height:14px;">
+        <span id="dual-lbl">両方表示</span>
+      </label>
+    </div>
+    <div class="cg" id="lg">
+      <button class="cb" onclick="setLang('zh')">中文</button>
+      <div class="csep"></div>
+      <button class="cb on" onclick="setLang('ja')">日本語</button>
+      <div class="csep"></div>
+      <button class="cb" onclick="setLang('en')">English</button>
+    </div>
+    <div class="cg" id="cu">
+      <button class="cb" onclick="setCur('usd')">USD</button>
+      <div class="csep"></div>
+      <button class="cb on" onclick="setCur('jpy')">JPY</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Big nav -->
+<div class="nav">
+  <button class="nb on" onclick="swTab('media',this)" id="tb-media">One</button>
+  <button class="nb" onclick="swTab('aim',this)" id="tb-aim">AiM</button>
+</div>
+ 
+<!-- ═══ FOR MEDIA ═══ -->
+<div id="p-media" class="tp on">
+  <div class="one-mode-tog">
+    <button class="omt on" id="one-mode-vod" onclick="setOneMode('vod',this)">
+      <strong>▶ One VOD</strong><span id="one-vod-desc">上傳、編碼、儲存與隨選觀看</span>
+    </button>
+    <button class="omt" id="one-mode-live" onclick="setOneMode('live',this)">
+      <strong>● One Live</strong><span id="one-live-desc">直播場次、同時觀看與直播流量</span>
+    </button>
+  </div>
+  <div class="cols">
+    <!-- LEFT inputs -->
+    <div class="left">
+ 
+      <div class="one-mode-panel on" id="one-vod-panel">
+      <!-- Upload & Encode -->
+      <div class="card">
+        <div class="card-title" id="ct-upload">Upload &amp; Encode</div>
+        <div class="g4">
+          <div class="f">
+            <label id="l-vc1">首月（本）</label>
+            <input type="number" id="vc1" value="100" min="0" oninput="calc()">
+            <span class="hint">Month 1</span>
+          </div>
+          <div class="f">
+            <label id="l-vc2">次月+ （本）</label>
+            <input type="number" id="vc2" value="10" min="0" oninput="calc()">
+            <span class="hint">Month 2+</span>
+          </div>
+          <div class="f">
+            <label id="l-vl">平均長さ</label>
+            <select id="vl" oninput="calc()">
+              <option value="5">5 min</option>
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="48" selected>48 min</option>
+              <option value="60">60 min</option>
+              <option value="90">90 min</option>
+              <option value="120">120 min</option>
+            </select>
+          </div>
+          <div class="f">
+            <label id="l-users">ユーザー人数</label>
+            <input type="number" id="users" value="600" min="1" oninput="calc()">
+          </div>
+        </div>
+        <div class="f" style="margin-bottom:6px;"><label id="l-enc">エンコードモード</label></div>
+        <div class="enc-chips" id="enc-chips">
+          <div class="ec on" onclick="selEnc('multi',this)">Multi-bitrate (1080p+720p+480p)</div>
+          <div class="ec" onclick="selEnc('720',this)">720p only</div>
+        </div>
+        <details class="enc-settings" id="enc-settings">
+          <summary><span id="l-enc-settings">Encoding 詳細設定</span><span id="enc-summary">合計 9 Mbps · HLS＋DASH</span></summary>
+          <div class="enc-settings-body">
+            <div class="g4" style="margin-bottom:0;">
+              <div class="f"><label>480p <span class="hint">Mbps</span></label><input type="number" id="enc-480-mbps" value="1.5" min="0" step="0.1" oninput="calc()"></div>
+              <div class="f"><label>720p <span class="hint">Mbps</span></label><input type="number" id="enc-720-mbps" value="2.5" min="0" step="0.1" oninput="calc()"></div>
+              <div class="f"><label>1080p <span class="hint">Mbps</span></label><input type="number" id="enc-1080-mbps" value="5" min="0" step="0.1" oninput="calc()"></div>
+              <div class="f"><label id="l-output-format">輸出格式</label><select id="enc-format-count" oninput="calc()"><option value="2" selected>HLS＋DASH</option><option value="1">HLS only</option></select></div>
+            </div>
+          </div>
+        </details>
+        <div class="chk-row">
+          <input type="checkbox" id="drm-chk" checked onchange="calc()">
+          <label for="drm-chk" id="l-drm">DRM保護を有効にする</label>
+        </div>
+      </div>
+ 
+      <!-- Viewing -->
+      <div class="card">
+        <div class="card-title" id="ct-view">Viewing</div>
+        <div class="g2">
+          <div class="f">
+            <label id="l-plays-pp">視聴回数/人/月</label>
+            <input type="number" id="plays-pp" value="3" min="0" oninput="calc()">
+          </div>
+          <div class="f">
+            <label id="l-watch">視聴時間/回（分）</label>
+            <input type="number" id="watch-min" value="20" min="1" oninput="calc()">
+          </div>
+        </div>
+        <div class="div"></div>
+        <div class="f" style="margin-bottom:8px;">
+          <label id="l-quality-mix">VOD CDN 計算用 bitrate</label>
+          <span class="hint" id="h-quality-mix">只需填一個平均 Mbps；三層合計 9Mbps 是 Storage 參考值</span>
+        </div>
+        <div id="quality-mix-inputs" style="margin-bottom:6px;max-width:340px;">
+          <div class="f">
+            <label><span id="l-vod-cdn-rate">平均播放 bitrate</span> <span class="hint" id="h-vod-cdn-rate">Mbps（建議3.15；全程1080p填5）</span></label>
+            <input type="number" id="vod-cdn-mbps" value="3.15" min="0" step="0.05" oninput="calc()">
+          </div>
+        </div>
+        <div class="note" id="quality-status" style="margin:0;padding:7px 10px;"></div>
+      </div>
+      </div><!-- /one-vod-panel -->
+
+      <div class="one-mode-panel" id="one-live-panel">
+        <div class="card">
+          <div class="card-title">Live Events &amp; Audience</div>
+          <div class="g4">
+            <div class="f">
+              <label id="l-live-events1">首月直播場次</label>
+              <input type="number" id="live-events1" value="4" min="0" oninput="calc()">
+              <span class="hint">Month 1</span>
+            </div>
+            <div class="f">
+              <label id="l-live-events2">次月起直播場次</label>
+              <input type="number" id="live-events2" value="4" min="0" oninput="calc()">
+              <span class="hint">Month 2+</span>
+            </div>
+            <div class="f">
+              <label id="l-live-duration">每場直播時間</label>
+              <input type="number" id="live-duration" value="2" min="0" step="0.5" oninput="calc()">
+              <span class="hint">hours / event</span>
+            </div>
+            <div class="f">
+              <label id="l-live-viewers">平均每場觀眾</label>
+              <input type="number" id="live-viewers" value="500" min="0" oninput="calc()">
+            </div>
+          </div>
+          <div class="g4" style="margin-bottom:0;">
+            <div class="f">
+              <label id="l-live-watch">每位觀眾平均觀看</label>
+              <input type="number" id="live-watch-min" value="75" min="0" oninput="calc()">
+              <span class="hint">minutes / viewer</span>
+            </div>
+            <div class="f">
+              <label id="l-live-quality">直播輸出畫質</label>
+              <select id="live-bitrate" oninput="calc()">
+                <option value="3000">480p · 3 Mbps</option>
+                <option value="5000" selected>720p · 5 Mbps</option>
+                <option value="10000">1080p · 10 Mbps</option>
+              </select>
+            </div>
+            <div class="f">
+              <label id="l-live-concurrent">同時直播數</label>
+              <input type="number" id="live-concurrent" value="1" min="1" step="1" oninput="calc()">
+              <span class="hint">同時進行的直播事件</span>
+            </div>
+            <div class="f">
+              <label id="l-live-peak">峰值同時觀看人數（參考）</label>
+              <input type="number" id="live-peak" value="300" min="0" oninput="calc()">
+              <span class="hint">不直接計費，用於容量確認</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Live Options</div>
+          <div class="chk-row">
+            <input type="checkbox" id="live-drm-chk" checked onchange="calc()">
+            <label for="live-drm-chk" id="l-live-drm">啟用直播 DRM</label>
+          </div>
+          <div class="chk-row">
+            <input type="checkbox" id="live-record-chk" checked onchange="calc()">
+            <label for="live-record-chk" id="l-live-record">錄製並保存直播回放</label>
+          </div>
+          <div class="chk-row" style="margin-bottom:0;">
+            <input type="checkbox" id="live-ai-chk" onchange="calc()">
+            <label for="live-ai-chk" id="l-live-ai">直播內容套用文字起こし</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Live Calculation Note</div>
+          <p class="note" style="margin:0;">CDN 依「場次 × 每場觀眾 × 平均觀看時間 × bitrate」計算；Live processing 依「場次 × 每場直播時間」計算。GB 換算使用 1GB = 1,024MB。</p>
+        </div>
+      </div><!-- /one-live-panel -->
+ 
+      <!-- Shared contract usage -->
+      <div class="card">
+        <div class="card-title" id="ct-ai">Included Service Usage</div>
+        <p class="note" id="ai-note">文字起こしは動画配信プランの内包枠として計算します。AI Insight は情境參考として保留し、One 動画配信料金には加算しません。</p>
+        <div class="g2" style="margin-bottom:0;">
+          <div class="f">
+            <label id="l-stt">文字起こし（時間）</label>
+            <input type="number" id="stt-hr" class="auto" step="0.1" oninput="sttManual=true;calc()" onchange="sttManual=true;calc()">
+            <span class="hint" id="h-stt">本数×長さから自動換算</span>
+          </div>
+          <div class="f">
+            <label id="l-aiins">AI Insight（時間）</label>
+            <input type="number" id="ai-hr" class="auto" step="0.1" oninput="syncAI('ai')" onchange="syncAI('ai')">
+            <span class="hint" id="h-aiins">預設與影片處理時長連動，可手動修改</span>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Breakdown (bottom) -->
+      <div class="card">
+        <div class="card-title" id="ct-conv">換算内訳（参考）</div>
+        <div class="cv-wrap" id="conv-rows"></div>
+      </div>
+ 
+    </div><!-- /left -->
+ 
+    <!-- RIGHT sticky -->
+    <div class="right">
+      <div class="card">
+        <div class="card-title" id="ct-rec">プラン推薦</div>
+        <div class="mtog">
+          <button class="mt on" onclick="setMV('m1',this)">Month 1</button>
+          <button class="mt" onclick="setMV('m2',this)">Month 2+</button>
+          <button class="mt" onclick="setMV('yr',this)" id="mt-yr">年間試算</button>
+        </div>
+        <div id="plan-best"></div>
+        <div id="plan-alt"></div>
+        <div id="plan-others"></div>
+        <div class="insight-box" id="plan-insight"></div>
+        <div class="combined-box" id="combined-box"></div>
+        <div id="annual-wrap" style="display:none;"><div id="annual-box"></div></div>
+        <button class="quote-btn" onclick="openQuote()">
+          📄 <span id="qbtn-lbl">見積書を生成</span>
+        </button>
+      </div>
+    </div>
+ 
+  </div>
+</div><!-- /media -->
+ 
+<!-- ═══ AiM ═══ -->
+<div id="p-aim" class="tp">
+ 
+  <!-- Mode toggle -->
+  <div class="aim-mode-tog">
+    <button class="amt on" id="amode-plan" onclick="setAimMode('plan',this)">📋 プラン選択</button>
+    <button class="amt" id="amode-rev" onclick="setAimMode('rev',this)">🧮 Credits逆算</button>
+  </div>
+ 
+  <!-- Plan selection mode -->
+  <div id="aim-plan-mode">
+  <div class="sec" id="s-aplan">AiM プラン</div>
+  <div class="aim-type-tog">
+    <button class="att on" onclick="setAimType('std',this)" id="att-std">Standard AiM</button>
+    <button class="att" onclick="setAimType('su',this)" id="att-su">Skill-up Supplement</button>
+  </div>
+ 
+  <div class="g2" style="max-width:320px;margin-bottom:14px;">
+    <div class="f">
+      <label id="l-seats">シート数（人数）</label>
+      <input type="number" id="aim-seats" value="10" min="1" oninput="onSeats()">
+      <span class="hint" id="h-seats">最低10シートから</span>
+    </div>
+  </div>
+ 
+  <div class="aim-plan-grid" id="aim-plan-grid"></div>
+ 
+  <div class="aim-meta">
+    <div class="amc"><div class="aml" id="aml-cost">月額費用</div><div class="amv" id="am-cost">—</div></div>
+    <div class="amc"><div class="aml" id="aml-cred">月間Credits</div><div class="amv" id="am-cred">—</div></div>
+    <div class="amc"><div class="aml" id="aml-ycred">年間Credits</div><div class="amv" id="am-ycred">—</div></div>
+  </div>
+ 
+  <div class="sec" id="s-ausg">利用シナリオ</div>
+  <p class="note" id="aim-usg-note">初期値を入力するとスライダーが自動配分されます。</p>
+ 
+  <div class="mtog" style="max-width:360px;margin-bottom:14px;">
+    <button class="mt on" onclick="setAimMV('m1',this)">Month 1</button>
+    <button class="mt" onclick="setAimMV('m2',this)">Month 2+</button>
+    <button class="mt" onclick="setAimMV('yr',this)">年間試算</button>
+  </div>
+ 
+  <div class="g3">
+    <div class="f">
+      <label id="al-vc1">首月アップロード（本）</label>
+      <input type="number" id="aim-vc1" value="50" min="0" oninput="initAimSliders()">
+    </div>
+    <div class="f">
+      <label id="al-vc2">次月以降追加（本）</label>
+      <input type="number" id="aim-vc2" value="5" min="0" oninput="initAimSliders()">
+    </div>
+    <div class="f">
+      <label id="al-vl">平均長さ</label>
+      <select id="aim-vl" oninput="initAimSliders()">
+        <option value="5">5 min</option>
+        <option value="10" selected>10 min</option>
+        <option value="15">15 min</option>
+        <option value="20">20 min</option>
+        <option value="30">30 min</option>
+        <option value="60">60 min</option>
+      </select>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="f">
+      <label id="al-view">視聴回数/人/月</label>
+      <input type="number" id="aim-view" value="5" min="0" oninput="initAimSliders()">
+    </div>
+    <div class="f">
+      <label id="al-msg">AI問答/人/月（回）</label>
+      <input type="number" id="aim-msg" value="10" min="0" oninput="initAimSliders()">
+    </div>
+    <div class="f">
+      <label id="al-quiz">AI Gen Quiz（回/月）</label>
+      <input type="number" id="aim-quiz" value="50" min="0" oninput="initAimSliders()">
+    </div>
+  </div>
+  <div class="chk-row" style="margin-bottom:14px;">
+    <input type="checkbox" id="aim-drm-chk" onchange="initAimSliders()">
+    <label for="aim-drm-chk" id="aim-l-drm">DRM保護を使用する</label>
+  </div>
+ 
+  <div class="sec" id="s-asl">用量スライダー（微調整）</div>
+  <div class="sl-card" id="aim-sliders"></div>
+  <div class="cr-wrap" id="aim-creds"></div>
+  <div id="aim-addon" style="display:none;"></div>
+  <div id="aim-annual-wrap" style="display:none;margin-top:12px;"><div class="an-box" id="aim-annual-box"></div></div>
+  </div><!-- /aim-plan-mode -->
+ 
+  <!-- Reverse planner mode -->
+  <div id="aim-rev-mode" style="display:none;">
+    <div class="rev-card">
+      <div class="rev-title">基本情報を入力</div>
+      <div class="g3">
+        <div class="f">
+          <label>月間 Credits 数</label>
+          <input type="number" id="rev-cr" value="45000" min="1000" step="1000" oninput="calcRev()">
+          <span class="hint">または年間÷12</span>
+        </div>
+        <div class="f">
+          <label>VOD総時間（時間）</label>
+          <input type="number" id="rev-vod" value="30" min="0" step="1" oninput="calcRev()">
+          <span class="hint">年間アップロード合計（首月扱い）</span>
+        </div>
+        <div class="f">
+          <label>ユーザー数（人）</label>
+          <input type="number" id="rev-users" value="100" min="1" oninput="calcRev()">
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Status / Warning -->
+    <div id="rev-status"></div>
+ 
+    <!-- Allocation breakdown -->
+    <div class="rev-card">
+      <div class="rev-title">推奨配分（スライダーで調整）</div>
+      <div id="rev-alloc-rows"></div>
+      <div style="font-size:11px;color:#8a96a8;margin-top:8px;">※ バーを動かすと他の項目が自動調整されます</div>
+    </div>
+ 
+    <!-- Per-user breakdown -->
+    <div class="rev-per-user" id="rev-per-user"></div>
+ 
+    <!-- Individual max table -->
+    <div class="rev-card">
+      <div class="rev-title">各項目の最大使用量（単独で使い切った場合）</div>
+      <div class="rev-result-grid" id="rev-max-grid"></div>
+    </div>
+ 
+    <!-- Suggested plan -->
+    <div class="rev-card" id="rev-plan-suggest" style="border-color:#0a84c8;background:#f0f8ff;">
+      <div class="rev-title" style="color:#0a84c8;">💡 推奨プラン</div>
+      <div id="rev-plan-content"></div>
+    </div>
+  </div><!-- /aim-rev-mode -->
+ 
+</div><!-- /aim -->
+</div><!-- /page -->
+ 
+<script>
+// ══ i18n ══════════════════════════════════════════════
+const T={
+ja:{
+  hdr:'Pricing Simulator',
+  tb_media:'One', tb_aim:'AiM',
+  ct_upload:'Upload & Encode', ct_view:'Viewing', ct_ai:'動画配信プラン内包利用量',
+  ct_rec:'プラン推薦', ct_conv:'換算内訳（参考）',
+  s_aplan:'AiM プラン', s_ausg:'利用シナリオ', s_asl:'用量スライダー（微調整）',
+  l_vc1:'首月（本）', l_vc2:'次月+（本）', l_vl:'平均長さ',
+  l_enc:'エンコードモード', l_drm:'DRM保護を有効にする', l_live:'Live配信（時間/月）',
+  l_users:'ユーザー人数', l_plays_pp:'視聴回数/人/月', l_watch:'視聴時間/回（分）',
+  l_stt:'文字起こし（時間）', l_aiins:'AI Insight（時間）', l_msg:'AI問答（回/人/月）',
+  l_seats:'シート数（人数）',
+  al_vc1:'首月アップロード（本）', al_vc2:'次月以降追加（本）', al_vl:'平均長さ',
+  al_view:'視聴回数/人/月', al_msg:'AI問答/人/月（回）', al_quiz:'AI Gen Quiz（回/月）',
+  aml_cost:'月額費用', aml_cred:'月間Credits', aml_ycred:'年間Credits',
+  h_stt:'本数×長さから自動換算', h_aiins:'初期値は動画処理時間と連動・手動変更可',
+  h_msg:'ユーザー人数で自動乗算', h_seats:'最低10シートから',
+  ai_note:'文字起こしは動画配信プランの内包枠として計算します。AI Insight は利用シナリオ用に保持しますが、One動画配信料金には加算しません。',
+  aim_usg_note:'初期値を入力するとスライダーが自動配分されます。',
+  att_std:'Standard AiM', att_su:'Skill-up Supplement',
+  pname:['Starter','Growth','Enterprise'], pname_ja:['Lite','Basic','Plus'],
+  payg:'PAYG',
+  badge_best:'おすすめ', badge_alt:'第2候補',
+  n_min:'月額低消が適用', n_usage:'用量課金が適用',
+  ins_payg:'用量が低消を下回っています。PAYG または Starter をご検討ください。',
+  ins_plan:(b,a,s,p)=>`<strong>${b}</strong> を選ぶと ${a} より月 <strong>${s}</strong>（${p}%）節約できます。`,
+  sl_cdn:'CDN', sl_stor:'Storage', sl_drm:'DRM', sl_aisk:'AiSK Messages',
+  sl_stt:'STT', sl_tag:'AI Tagging', sl_quiz:'AI Gen Quiz', sl_chars:'Characters',
+  cr_ok:(r,p)=>`余裕あり — 残り ${r} credits (${p}%)`,
+  cr_warn:(r)=>`⚠️ 上限に近づいています — 残り ${r} credits`,
+  cr_over:(o,n,c)=>`超過 ${o} credits。補充パック ${n}個 必要 (${c})`,
+  an_best:'推薦プラン', an_m1:'Month 1', an_m2:'Month 2+', an_yr:'年間合計（12ヶ月）',
+  enc_l:'エンコード', stor_l:'ストレージ', cdn_l:'CDN', live_l:'Live',
+  drm_l:'DRM', stt_l:'STT', ai_l:'AI Insight', msg_l:'AI問答',
+  rev_mode_plan:'📋 プラン選択', rev_mode_rev:'🧮 Credits逆算',
+  rev_input_title:'基本情報を入力',
+  rev_cr_label:'月間 Credits 数', rev_cr_hint:'または年間÷12',
+  rev_vod_label:'VOD総時間（時間）', rev_vod_hint:'年間アップロード合計（首月扱い）',
+  rev_users_label:'ユーザー数（人）',
+  rev_alloc_title:'推奨配分',
+  rev_alloc_hint:'※ スライダーを動かすと他の項目が自動調整されます',
+  rev_max_title:'各項目の最大使用量（単独で使い切った場合）',
+  rev_plan_title:'💡 推奨プラン',
+  rev_vod_fixed:'VOD固定',
+  rev_per_watch:'動画視聴', rev_per_aisk:'AI問答（AiSK）', rev_per_quiz:'AI Gen Quiz',
+  rev_warn_over:(cr)=>`⚠️ VOD処理だけで <strong>${cr} credits</strong> 必要です（月間上限を超過）。STT適用本数を減らすか、creditsを増やしてください。`,
+  rev_ok_msg:(used,rem)=>`✅ VOD処理で <strong>${used} credits</strong> 消費。残り <strong>${rem} credits</strong> をCDN・AiSK・Quizに配分できます。`,
+},
+zh:{
+  hdr:'費用計算機',
+  tb_media:'One', tb_aim:'AiM',
+  ct_upload:'上傳・編碼', ct_view:'觀看', ct_ai:'影片方案內含用量',
+  ct_rec:'方案推薦', ct_conv:'換算明細（參考）',
+  s_aplan:'AiM 方案', s_ausg:'用量情境', s_asl:'用量滑桿（微調）',
+  l_vc1:'首月（支）', l_vc2:'次月+（支）', l_vl:'平均長度',
+  l_enc:'編碼模式', l_drm:'啟用 DRM 保護', l_live:'Live 直播（小時/月）',
+  l_users:'用戶人數', l_plays_pp:'觀看次數/人/月', l_watch:'每次觀看（分鐘）',
+  l_stt:'語音轉文字（小時）', l_aiins:'AI Insight（小時）', l_msg:'AI問答（次/人/月）',
+  l_seats:'席次數',
+  al_vc1:'首月上傳（支）', al_vc2:'次月追加（支）', al_vl:'平均長度',
+  al_view:'觀看次數/人/月', al_msg:'AI問答/人/月', al_quiz:'AI Gen Quiz（次/月）',
+  aml_cost:'月費', aml_cred:'月間 Credits', aml_ycred:'年間 Credits',
+  h_stt:'支數×長度自動換算', h_aiins:'預設與影片處理時長連動，可手動修改',
+  h_msg:'自動乘以用戶人數', h_seats:'最少10席',
+  ai_note:'語音轉文字使用影片方案的內含額度；AI Insight 保留作情境參考，但不加入 One 影片方案費用。',
+  aim_usg_note:'輸入初始值後滑桿自動配分。',
+  att_std:'Standard AiM', att_su:'Skill-up Supplement',
+  pname:['Starter','Growth','Enterprise'], pname_ja:['Lite','Basic','Plus'],
+  payg:'PAYG',
+  badge_best:'推薦', badge_alt:'第2選擇',
+  n_min:'月費低消適用', n_usage:'用量計費',
+  ins_payg:'用量低於低消。建議考慮 PAYG 或 Starter。',
+  ins_plan:(b,a,s,p)=>`選 <strong>${b}</strong> 比 ${a} 每月省 <strong>${s}</strong>（${p}%）`,
+  sl_cdn:'CDN', sl_stor:'儲存', sl_drm:'DRM', sl_aisk:'AiSK Messages',
+  sl_stt:'STT', sl_tag:'AI 標籤', sl_quiz:'AI Gen Quiz', sl_chars:'字元',
+  cr_ok:(r,p)=>`額度充裕 — 剩餘 ${r} credits (${p}%)`,
+  cr_warn:(r)=>`⚠️ 接近上限 — 剩餘 ${r} credits`,
+  cr_over:(o,n,c)=>`超額 ${o} credits，需 ${n} 補充包 (${c})`,
+  an_best:'推薦方案', an_m1:'首月', an_m2:'次月起', an_yr:'年間合計（12個月）',
+  enc_l:'編碼', stor_l:'儲存', cdn_l:'CDN', live_l:'直播',
+  drm_l:'DRM', stt_l:'STT', ai_l:'AI Insight', msg_l:'AI問答',
+  rev_mode_plan:'📋 方案選擇', rev_mode_rev:'🧮 Credits逆算',
+  rev_input_title:'輸入基本資訊',
+  rev_cr_label:'月間 Credits 數', rev_cr_hint:'或年間÷12',
+  rev_vod_label:'VOD總時間（小時）', rev_vod_hint:'年間上傳合計（以首月計算）',
+  rev_users_label:'用戶人數',
+  rev_alloc_title:'建議分配',
+  rev_alloc_hint:'※ 拖曳滑桿，其他項目會自動調整',
+  rev_max_title:'各項目最大用量（單獨用完的情況）',
+  rev_plan_title:'💡 推薦方案',
+  rev_vod_fixed:'VOD固定',
+  rev_per_watch:'影片觀看', rev_per_aisk:'AI問答（AiSK）', rev_per_quiz:'AI Gen Quiz',
+  rev_warn_over:(cr)=>`⚠️ 僅VOD處理就需要 <strong>${cr} credits</strong>（超過月間上限）。請減少STT適用數量或增加credits。`,
+  rev_ok_msg:(used,rem)=>`✅ VOD處理消耗 <strong>${used} credits</strong>。剩餘 <strong>${rem} credits</strong> 可分配給CDN・AiSK・Quiz。`,
+},
+en:{
+  hdr:'Pricing Simulator',
+  tb_media:'One', tb_aim:'AiM',
+  ct_upload:'Upload & Encode', ct_view:'Viewing', ct_ai:'Included Video-plan Usage',
+  ct_rec:'Plan Recommendation', ct_conv:'Usage Breakdown (ref)',
+  s_aplan:'AiM Plan', s_ausg:'Usage Scenario', s_asl:'Usage Sliders (fine-tune)',
+  l_vc1:'Initial Upload (videos)', l_vc2:'Monthly Additions', l_vl:'Avg. Length',
+  l_enc:'Encoding Mode', l_drm:'Enable DRM Protection', l_live:'Live Streaming (hrs/mo)',
+  l_users:'Number of Users', l_plays_pp:'Views / User / Month', l_watch:'Watch Duration (min/view)',
+  l_stt:'Transcription (hours)', l_aiins:'AI Insight (hours)', l_msg:'AI Q&A (req/user/month)',
+  l_seats:'Seat Count',
+  al_vc1:'Initial Upload (videos)', al_vc2:'Monthly Additions', al_vl:'Avg. Length',
+  al_view:'Views / User / Month', al_msg:'AI Q&A / User / Month', al_quiz:'AI Gen Quiz (req/mo)',
+  aml_cost:'Monthly Cost', aml_cred:'Monthly Credits', aml_ycred:'Annual Credits',
+  h_stt:'auto-calc from video count × length', h_aiins:'defaults to processing hours; manually editable',
+  h_msg:'auto-multiplied by user count', h_seats:'minimum 10 seats',
+  ai_note:'Transcription uses the video plan allowance. AI Insight remains available for scenarios but is excluded from the One video-plan price.',
+  aim_usg_note:'Enter values to auto-set sliders.',
+  att_std:'Standard AiM', att_su:'Skill-up Supplement',
+  pname:['Starter','Growth','Enterprise'], pname_ja:['Lite','Basic','Plus'],
+  payg:'PAYG',
+  badge_best:'Best', badge_alt:'2nd choice',
+  n_min:'Min fee applies', n_usage:'Usage billing',
+  ins_payg:'Usage is below min fee. Consider PAYG or Starter.',
+  ins_plan:(b,a,s,p)=>`<strong>${b}</strong> saves <strong>${s}</strong>/mo (${p}%) vs ${a}.`,
+  sl_cdn:'CDN', sl_stor:'Storage', sl_drm:'DRM', sl_aisk:'AiSK Messages',
+  sl_stt:'STT', sl_tag:'AI Tagging', sl_quiz:'AI Gen Quiz', sl_chars:'Characters',
+  cr_ok:(r,p)=>`Good — ${r} credits remaining (${p}%)`,
+  cr_warn:(r)=>`⚠️ Near limit — ${r} credits remaining`,
+  cr_over:(o,n,c)=>`Over by ${o} credits. Need ${n} pack(s) (${c})`,
+  an_best:'Best Plan', an_m1:'Month 1', an_m2:'Month 2+', an_yr:'Annual Total (12 mo)',
+  enc_l:'Encoding', stor_l:'Storage', cdn_l:'CDN', live_l:'Live',
+  drm_l:'DRM', stt_l:'STT', ai_l:'AI Insight', msg_l:'AI Q&A',
+  rev_mode_plan:'📋 Plan Selection', rev_mode_rev:'🧮 Credits Reverse',
+  rev_input_title:'Enter Basic Info',
+  rev_cr_label:'Monthly Credits', rev_cr_hint:'or Annual ÷ 12',
+  rev_vod_label:'Total VOD Hours', rev_vod_hint:'Annual upload total (treated as Month 1)',
+  rev_users_label:'Number of Users',
+  rev_alloc_title:'Recommended Allocation',
+  rev_alloc_hint:'※ Drag sliders to adjust — other items auto-rebalance',
+  rev_max_title:'Max Usage Per Item (if used exclusively)',
+  rev_plan_title:'💡 Suggested Plan',
+  rev_vod_fixed:'VOD Fixed',
+  rev_per_watch:'Video Viewing', rev_per_aisk:'AI Q&A (AiSK)', rev_per_quiz:'AI Gen Quiz',
+  rev_warn_over:(cr)=>`⚠️ VOD processing alone needs <strong>${cr} credits</strong> (exceeds monthly cap). Reduce STT videos or increase credits.`,
+  rev_ok_msg:(used,rem)=>`✅ VOD processing uses <strong>${used} credits</strong>. <strong>${rem} credits</strong> remain for CDN, AiSK & Quiz.`,
+}};
+ 
+let lang='ja', cur='jpy', mv='m1', aimMV='m1', aimType='std', selPlan=null, oneMode='vod';
+let sttManual=false, aiManual=false;
+function tx(k){const v=T[lang][k];return typeof v==='function'?v:v||k;}
+function fx(){return parseFloat(document.getElementById('fx').value)||160;}
+ 
+const LABEL_IDS=['ct-upload','ct-view','ct-ai','ct-rec','ct-conv',
+  's-aplan','s-ausg','s-asl',
+  'l-vc1','l-vc2','l-vl','l-enc','l-drm','l-live',
+  'l-users','l-plays-pp','l-watch','l-stt','l-aiins','l-msg','l-seats',
+  'al-vc1','al-vc2','al-vl','al-view','al-msg','al-quiz',
+  'aml-cost','aml-cred','aml-ycred',
+  'h-stt','h-aiins','h-msg','h-seats',
+  'ai-note','aim-usg-note','att-std','att-su'];
+ 
+function applyI18n(){
+  document.getElementById('hdr-sub').textContent=tx('hdr');
+  const dlbl=document.getElementById('dual-lbl');if(dlbl)dlbl.textContent=lang==='ja'?'両方表示':lang==='zh'?'同時顯示':'Show both';
+  document.getElementById('tb-media').textContent=tx('tb_media');
+  document.getElementById('tb-aim').textContent=tx('tb_aim');
+  const vodDesc=document.getElementById('one-vod-desc');
+  const liveDesc=document.getElementById('one-live-desc');
+  if(vodDesc) vodDesc.textContent=lang==='ja'?'アップロード、エンコード、保存、オンデマンド視聴':lang==='zh'?'上傳、編碼、儲存與隨選觀看':'Upload, encode, storage & on-demand viewing';
+  if(liveDesc) liveDesc.textContent=lang==='ja'?'配信回数、視聴者数、ライブ転送量':lang==='zh'?'直播場次、同時觀看與直播流量':'Events, audience & live delivery';
+  const qLabel=document.getElementById('l-quality-mix');
+  const qHint=document.getElementById('h-quality-mix');
+  if(qLabel)qLabel.textContent=lang==='ja'?'VOD CDN 計算用 bitrate':lang==='zh'?'VOD CDN 計算用 bitrate':'VOD bitrate for CDN calculation';
+  if(qHint)qHint.textContent=lang==='ja'?'平均 Mbps を1つ入力。3層合計9MbpsはStorageの参考値です':lang==='zh'?'只需填一個平均 Mbps；三層合計9Mbps是Storage參考值':'Enter one average Mbps; the 9Mbps rendition sum is for storage reference';
+  const qRateLabel=document.getElementById('l-vod-cdn-rate');
+  if(qRateLabel)qRateLabel.textContent=lang==='ja'?'平均再生 bitrate':lang==='zh'?'平均播放 bitrate':'Average playback bitrate';
+  const qRateHint=document.getElementById('h-vod-cdn-rate');
+  if(qRateHint)qRateHint.textContent=lang==='ja'?'Mbps（推奨3.15・全編1080pは5）':lang==='zh'?'Mbps（建議3.15；全程1080p填5）':'Mbps (3.15 suggested; use 5 for all-1080p)';
+  const encSettingsLabel=document.getElementById('l-enc-settings');
+  if(encSettingsLabel)encSettingsLabel.textContent=lang==='ja'?'Encoding 詳細設定':lang==='zh'?'Encoding 詳細設定':'Encoding details';
+  const outputFormatLabel=document.getElementById('l-output-format');
+  if(outputFormatLabel)outputFormatLabel.textContent=lang==='ja'?'出力形式':lang==='zh'?'輸出格式':'Output format';
+  const liveLabels={
+    ja:{'l-live-events1':'初月の配信回数','l-live-events2':'次月以降の配信回数','l-live-duration':'1回あたり配信時間','l-live-viewers':'1回あたり平均視聴者数','l-live-watch':'視聴者あたり平均視聴時間','l-live-quality':'ライブ出力画質','l-live-concurrent':'同時ライブ配信数','l-live-peak':'ピーク同時視聴者数（参考）','l-live-drm':'ライブDRMを有効にする','l-live-record':'ライブを録画・保存する','l-live-ai':'ライブに文字起こし＋AI Insightを適用'},
+    zh:{'l-live-events1':'首月直播場次','l-live-events2':'次月起直播場次','l-live-duration':'每場直播時間','l-live-viewers':'平均每場觀眾','l-live-watch':'每位觀眾平均觀看','l-live-quality':'直播輸出畫質','l-live-concurrent':'同時直播數','l-live-peak':'峰值同時觀看人數（參考）','l-live-drm':'啟用直播 DRM','l-live-record':'錄製並保存直播回放','l-live-ai':'直播內容套用語音轉文字＋AI Insight'},
+    en:{'l-live-events1':'Month 1 Live Events','l-live-events2':'Month 2+ Live Events','l-live-duration':'Duration per Event','l-live-viewers':'Avg. Viewers per Event','l-live-watch':'Avg. Watch Time per Viewer','l-live-quality':'Live Output Quality','l-live-concurrent':'Concurrent Live Streams','l-live-peak':'Peak Concurrent Viewers (ref)','l-live-drm':'Enable Live DRM','l-live-record':'Record and Store Live Replay','l-live-ai':'Apply Transcription + AI Insight to Live'}
+  };
+  Object.entries(liveLabels[lang]).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+  LABEL_IDS.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const k=id.replace(/-/g,'_');
+    const v=tx(k);
+    if(typeof v==='string') el.textContent=v;
+  });
+}
+ 
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('#lg .cb').forEach((b,i)=>b.classList.toggle('on',['zh','ja','en'][i]===l));
+  applyI18n();
+  renderAimPlans();
+  calc();
+}
+function setCur(c){
+  cur=c;
+  document.querySelectorAll('#cu .cb').forEach((b,i)=>b.classList.toggle('on',['usd','jpy'][i]===c));
+  calc();
+  renderAimPlans();
+  updateAimMeta();
+  calcAimCreds();
+}
+function onFx(){calc(); renderAimPlans(); updateAimMeta(); calcAimCreds();}
+function swTab(n,btn){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('p-'+n).classList.add('on');
+  if(n==='aim'){renderAimPlans();initAimSliders();}
+}
+function setOneMode(mode,btn){
+  oneMode=mode;
+  document.querySelectorAll('.omt').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.one-mode-panel').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(`one-${mode}-panel`).classList.add('on');
+  calc();
+}
+function setMV(m,btn){
+  mv=m;
+  document.querySelectorAll('.mtog')[0].querySelectorAll('.mt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('annual-wrap').style.display=m==='yr'?'block':'none';
+  calc();
+}
+function setAimMV(m,btn){
+  aimMV=m;
+  document.querySelectorAll('.mtog')[1].querySelectorAll('.mt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('aim-annual-wrap').style.display=m==='yr'?'block':'none';
+  initAimSliders();
+}
+ 
+// ══ Pricing ═══════════════════════════════════════════
+// BlendVision video delivery plans (price sheet P24, tax excluded)
+const VIDEO_PLANS={
+  L:{name:'Lite',  baseJPY:50000,  storageGB:1000,encodingGB:200, cdnGB:1000,drmK:10, liveHr:10,concurrent:1, sttHr:5},
+  B:{name:'Basic', baseJPY:100000, storageGB:2000,encodingGB:400, cdnGB:3000,drmK:60, liveHr:20,concurrent:5, sttHr:10},
+  P:{name:'Plus',  baseJPY:200000, storageGB:4000,encodingGB:1000,cdnGB:5000,drmK:150,liveHr:50,concurrent:10,sttHr:20},
+};
+const OVERAGE_JPY={storageGB:100,encodingGB:90,cdnGB:50,drmK:160,liveHr:180,sttHr:410};
+const PLANS=['L','B','P'];
+ 
+let encMode='multi';
+
+function getEncodingConfig(){
+  const rates={
+    q480:Math.max(0,gv('enc-480-mbps'))*1000,
+    q720:Math.max(0,gv('enc-720-mbps'))*1000,
+    q1080:Math.max(0,gv('enc-1080-mbps'))*1000,
+  };
+  const layers=encMode==='720'?[{v:rates.q720,a:0}]:[{v:rates.q480,a:0},{v:rates.q720,a:0},{v:rates.q1080,a:0}];
+  const formatCount=Math.max(1,Math.round(gv('enc-format-count'))||1);
+  return{layers,formatCount,rates,totalKbps:layers.reduce((sum,l)=>sum+l.v+l.a,0)};
+}
+
+function updateEncodingSummary(){
+  const cfg=getEncodingConfig();
+  const summary=document.getElementById('enc-summary');
+  const format=cfg.formatCount===2?'HLS＋DASH':'HLS only';
+  if(summary)summary.textContent=`${lang==='zh'?'合計':lang==='ja'?'合計':'Total'} ${(cfg.totalKbps/1000).toFixed(2).replace(/\.00$/,'')} Mbps · ${format}`;
+  const only720=encMode==='720';
+  ['enc-480-mbps','enc-1080-mbps'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=only720;});
+}
+ 
+// Billing conversion requested by the pricing workflow: 1 GB = 1,024 MB.
+// kbps × 125 = bytes/sec; divide by 1,024 × 1,000,000 bytes per billing GB.
+function toGB(kbps,sec){return kbps*125*sec/(1024*1e6);}
+function gv(id){return parseFloat(document.getElementById(id).value)||0;}
+function gs(id){return document.getElementById(id).value;}
+function fUSD(n){return '$'+Math.round(n).toLocaleString();}
+function fJPY(n){return '¥'+Math.round(n).toLocaleString();}
+function fK(n){return n>=10000?(n/10000).toFixed(1)+'万':n>=1000?(n/1000).toFixed(0)+'K':String(Math.round(n));}
+ 
+function isDual(){const el=document.getElementById('dual-chk');return el&&el.checked;}
+function showPrice(usd){
+  const jpy=usd*fx();
+  const dual=isDual();
+  if(cur==='usd') return{main:fUSD(usd), sub:dual?fJPY(jpy):''};
+  return{main:fJPY(jpy), sub:dual?fUSD(usd):''};
+}
+function showSingle(usd){
+  // Always single currency, no dual
+  return cur==='usd'?fUSD(usd):fJPY(usd*fx());
+}
+ 
+function planName(idx){
+  return VIDEO_PLANS[PLANS[idx]]?.name||'';
+}
+ 
+function selEnc(m,el){
+  encMode=m;
+  document.querySelectorAll('#enc-chips .ec').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  updateQualityMode();
+  calc();
+}
+
+function updateQualityMode(){
+  const only720=encMode==='720';
+  ['vod-cdn-mbps'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.disabled=only720;
+  });
+  const mix=document.getElementById('quality-mix-inputs');
+  if(mix)mix.style.opacity=only720?'.45':'1';
+  updateEncodingSummary();
+}
+
+function renderQualityStatus(u){
+  const el=document.getElementById('quality-status');
+  if(!el)return;
+  if(encMode==='720'){
+    const cfg=getEncodingConfig();
+    el.style.background='#f2f4f8';el.style.borderColor='#dde2ea';el.style.color='#4a5568';
+    el.innerHTML=`720p only · CDN ${lang==='zh'?'固定使用':lang==='ja'?'固定':'fixed at'} <strong>${(cfg.rates.q720/1000).toFixed(2)} Mbps</strong>`;
+    return;
+  }
+  const aboveTopRendition=u.avgPlaybackKbps>5000;
+  el.style.background=aboveTopRendition?'#fffbf0':'#edfaf6';
+  el.style.borderColor=aboveTopRendition?'#f7d07a':'#9de8d8';
+  el.style.color=aboveTopRendition?'#7a4f00':'#0a6b5e';
+  const prefix=lang==='zh'?'直接使用平均播放 bitrate':lang==='ja'?'平均再生 bitrate を直接使用':'Using direct average playback bitrate';
+  const warning=aboveTopRendition
+    ?(lang==='zh'?' · 高於最高畫質5Mbps，請確認是否刻意採用三層合計':lang==='ja'?' · 最高画質5Mbpsを超えています。3層合計を意図しているか確認してください':' · Above the 5Mbps top rendition; confirm that summing renditions is intentional')
+    :'';
+  el.innerHTML=`${prefix} <strong>${(u.avgPlaybackKbps/1000).toFixed(2)} Mbps</strong>${warning} · 1GB=1,024MB`;
+}
+ 
+function emptyUsage(){
+  return {encGB:0,storGB:0,cdnGB:0,drmK:0,liveHr:0,sttHr:0,aiHr:0,concurrent:0};
+}
+
+function syncAI(src){
+  if(src==='ai')aiManual=true;
+  else sttManual=true;
+  calc();
+}
+
+function computeUsage(vc, storedVc=vc){
+  const vlenMin=gv('vl'), vSec=vlenMin*60;
+  const hasDRM=document.getElementById('drm-chk').checked;
+  const users=gv('users');
+  const viewsPP=gv('plays-pp');
+  const watchMin=gv('watch-min');
+  const totalPlays=users*viewsPP;
+ 
+  const em=getEncodingConfig();
+  let encGB=0;
+  em.layers.forEach(l=>{encGB+=toGB(l.v+l.a,vSec)*vc*em.formatCount;});
+
+  let storedEncodedGB=0;
+  em.layers.forEach(l=>{storedEncodedGB+=toGB(l.v+l.a,vSec)*storedVc*em.formatCount;});
+  let storGB=storedEncodedGB+toGB(2128,vSec)*storedVc; // stored renditions + originals
+ 
+  // CDN playback bitrate is entered directly. Default 3.15 Mbps corresponds
+  // to 480p/720p/1080p bitrates 1.5/2.5/5 Mbps at a 10%/60%/30% mix.
+  const q480=10, q720=60, q1080=30, qualitySum=100;
+  const avgPlaybackKbps=encMode==='720'?em.rates.q720:Math.max(0,gv('vod-cdn-mbps'))*1000;
+  const watchSec=watchMin*60;
+  const cdnGB=totalPlays*toGB(avgPlaybackKbps,watchSec);
+ 
+  const drmK=hasDRM?totalPlays/1000:0;
+ 
+  // STT / AI: auto or manual
+  let sttHr,aiHr;
+  if(sttManual){
+    sttHr=parseFloat(document.getElementById('stt-hr').value)||0;
+  } else {
+    sttHr=vc*vlenMin/60;
+  }
+  aiHr=aiManual?gv('ai-hr'):vc*vlenMin/60;
+  return{encGB,storGB,cdnGB,drmK,liveHr:0,sttHr,aiHr,concurrent:0,
+    totalPlays,watchMin,vc,vlenMin,users,viewsPP,hasDRM,
+    q480,q720,q1080,qualitySum,avgPlaybackKbps,encLayers:em.layers.length,encFormatCount:em.formatCount,encTotalKbps:em.totalKbps};
+}
+
+function computeLiveUsage(events){
+  const durationHr=gv('live-duration');
+  const viewers=gv('live-viewers');
+  const watchMin=gv('live-watch-min');
+  const bitrate=gv('live-bitrate');
+  const peak=gv('live-peak');
+  const concurrent=Math.max(1,gv('live-concurrent'));
+  const hasDRM=document.getElementById('live-drm-chk').checked;
+  const records=document.getElementById('live-record-chk').checked;
+  const hasAI=document.getElementById('live-ai-chk').checked;
+  const liveHr=events*durationHr;
+  const totalSessions=events*viewers;
+  const viewerHr=totalSessions*watchMin/60;
+  const cdnGB=totalSessions*toGB(bitrate,watchMin*60);
+  const drmK=hasDRM?totalSessions/1000:0;
+  const storGB=records?toGB(bitrate,liveHr*3600):0;
+  const sttHr=hasAI?(sttManual?gv('stt-hr'):liveHr):0;
+  const aiHr=hasAI?(aiManual?gv('ai-hr'):liveHr):0;
+  return {encGB:0,storGB,cdnGB,drmK,liveHr,sttHr,aiHr,concurrent,
+    events,durationHr,viewers,watchMin,bitrate,peak,totalSessions,viewerHr,
+    hasDRM,records,hasAI};
+}
+
+function addUsage(a,b){
+  const out=emptyUsage();
+  Object.keys(out).forEach(k=>{
+    out[k]=k==='concurrent'?Math.max(a[k]||0,b[k]||0):(a[k]||0)+(b[k]||0);
+  });
+  return out;
+}
+
+function getModeUsage(mode,period){
+  if(mode==='live'){
+    const events=period==='m1'?gv('live-events1'):gv('live-events2');
+    return computeLiveUsage(events);
+  }
+  const vc=period==='m1'?gv('vc1'):gv('vc2');
+  // Month 2+ single-month view intentionally shows that month's new storage only.
+  const stored=vc;
+  return computeUsage(vc,stored);
+}
+
+function getAnnualMonthUsage(mode,month){
+  if(mode==='live'){
+    const usage=computeLiveUsage(month===1?gv('live-events1'):gv('live-events2'));
+    if(usage.records){
+      const cumulativeEvents=gv('live-events1')+gv('live-events2')*(month-1);
+      usage.storGB=toGB(usage.bitrate,cumulativeEvents*usage.durationHr*3600);
+    }
+    return usage;
+  }
+  const newUploads=month===1?gv('vc1'):gv('vc2');
+  const cumulativeLibrary=gv('vc1')+gv('vc2')*(month-1);
+  return computeUsage(newUploads,cumulativeLibrary);
+}
+
+function getAnnualUsageSummary(mode){
+  const months=Array.from({length:12},(_,i)=>getAnnualMonthUsage(mode,i+1));
+  const sum=k=>months.reduce((total,m)=>total+(m[k]||0),0);
+  const last=months[11];
+  if(mode==='live'){
+    return {...last,
+      encGB:sum('encGB'),storGB:sum('storGB'),cdnGB:sum('cdnGB'),drmK:sum('drmK'),
+      liveHr:sum('liveHr'),sttHr:sum('sttHr'),aiHr:sum('aiHr'),events:sum('events'),
+      totalSessions:sum('totalSessions'),viewerHr:sum('viewerHr'),
+      concurrent:Math.max(...months.map(m=>m.concurrent||0)),annualStorage:true};
+  }
+  return {...last,
+    encGB:sum('encGB'),storGB:sum('storGB'),cdnGB:sum('cdnGB'),drmK:sum('drmK'),
+    sttHr:sum('sttHr'),aiHr:sum('aiHr'),vc:sum('vc'),totalPlays:sum('totalPlays'),
+    annualStorage:true};
+}
+
+function annualForModePlan(mode,p){
+  const months=[];
+  let usd=0,jpy=0,hardLimitExceeded=false;
+  for(let month=1;month<=12;month++){
+    const c=planTotal(getAnnualMonthUsage(mode,month),p);
+    months.push(c); usd+=c.usd; jpy+=c.jpy; hardLimitExceeded=hardLimitExceeded||c.hardLimitExceeded;
+  }
+  return {usd,jpy,m1:months[0],m2:months[1],m12:months[11],months,hardLimitExceeded};
+}
+
+function annualForCombinedPlan(p){
+  const months=[];
+  let usd=0,jpy=0,hardLimitExceeded=false;
+  for(let month=1;month<=12;month++){
+    const usage=addUsage(getAnnualMonthUsage('vod',month),getAnnualMonthUsage('live',month));
+    const c=planTotal(usage,p);
+    months.push(c); usd+=c.usd; jpy+=c.jpy; hardLimitExceeded=hardLimitExceeded||c.hardLimitExceeded;
+  }
+  return {usd,jpy,m1:months[0],m2:months[1],m12:months[11],months,hardLimitExceeded};
+}
+ 
+function planTotal(u,p){
+  const plan=VIDEO_PLANS[p];
+  const overQty={
+    storageGB:Math.max(0,(u.storGB||0)-plan.storageGB),
+    encodingGB:Math.max(0,(u.encGB||0)-plan.encodingGB),
+    cdnGB:Math.max(0,(u.cdnGB||0)-plan.cdnGB),
+    drmK:Math.max(0,(u.drmK||0)-plan.drmK),
+    liveHr:Math.max(0,(u.liveHr||0)-plan.liveHr),
+    sttHr:Math.max(0,(u.sttHr||0)-plan.sttHr),
+  };
+  const overage={};
+  let overageJPY=0;
+  Object.keys(overQty).forEach(k=>{overage[k]=overQty[k]*OVERAGE_JPY[k];overageJPY+=overage[k];});
+  const hardLimitExceeded=(u.concurrent||0)>plan.concurrent;
+  const totalJPY=plan.baseJPY+overageJPY;
+  return{
+    usd:totalJPY/fx(),jpy:totalJPY,usageUSD:overageJPY/fx(),usageJPY:overageJPY,
+    baseJPY:plan.baseJPY,overageJPY,overage,overQty,isMin:overageJPY===0,
+    hardLimitExceeded,concurrentOver:(u.concurrent||0)>plan.concurrent
+  };
+}
+
+function renderCombined(){
+  const box=document.getElementById('combined-box');
+  const p1=addUsage(getModeUsage('vod','m1'),getModeUsage('live','m1'));
+  const p2=addUsage(getModeUsage('vod','m2'),getModeUsage('live','m2'));
+  const choices=PLANS.map((p,i)=>{
+    const c1=planTotal(p1,p), c2=planTotal(p2,p);
+    const annual=annualForCombinedPlan(p);
+    return {p,name:VIDEO_PLANS[p].name,c1,c2,annualUSD:annual.usd,annualJPY:annual.jpy,annual};
+  }).sort((a,b)=>{
+    const ah=mv==='yr'?a.annual.hardLimitExceeded:(mv==='m2'?a.c2.hardLimitExceeded:a.c1.hardLimitExceeded);
+    const bh=mv==='yr'?b.annual.hardLimitExceeded:(mv==='m2'?b.c2.hardLimitExceeded:b.c1.hardLimitExceeded);
+    if(ah!==bh)return ah?1:-1;
+    return mv==='yr'?a.annualUSD-b.annualUSD:(mv==='m2'?a.c2.usd-b.c2.usd:a.c1.usd-b.c1.usd);
+  });
+  const best=choices[0];
+  const active=mv==='m2'?best.c2:best.c1;
+  const display=mv==='yr'?(cur==='usd'?fUSD(best.annualUSD):fJPY(best.annualJPY)):(cur==='usd'?fUSD(active.usd):fJPY(active.jpy));
+  const period=mv==='yr'?(lang==='zh'?'年約合計':lang==='ja'?'年間合計':'annual'):(lang==='zh'?'每月':lang==='ja'?'月額':'monthly');
+  const overage={storageGB:0,encodingGB:0,cdnGB:0,drmK:0,liveHr:0,sttHr:0};
+  let baseJPY=VIDEO_PLANS[best.p].baseJPY;
+  let overageJPY=active.overageJPY;
+  if(mv==='yr'){
+    baseJPY*=12;overageJPY=0;
+    best.annual.months.forEach(c=>{overageJPY+=c.overageJPY;Object.keys(overage).forEach(k=>overage[k]+=c.overage[k]||0);});
+  }else{
+    Object.keys(overage).forEach(k=>overage[k]=active.overage[k]||0);
+  }
+  const money=(usd,jpy=usd*fx())=>cur==='usd'?fUSD(usd):fJPY(jpy);
+  const jpyMoney=jpy=>money(jpy/fx(),jpy);
+  const labels=lang==='zh'
+    ?{base:'方案基本月費',storageGB:'Storage 超額',encodingGB:'Encoding 超額',cdnGB:'CDN 超額',drmK:'DRM 超額',liveHr:'Live 時數超額',sttHr:'語音轉文字超額',over:'超額費小計',final:'最終預估費用',note:'方案月費包含各項額度；只有超出方案額度的部分加收超額費。'}
+    :lang==='ja'
+    ?{base:'プラン基本料金',storageGB:'Storage 超過',encodingGB:'Encoding 超過',cdnGB:'CDN 超過',drmK:'DRM 超過',liveHr:'Live時間 超過',sttHr:'文字起こし 超過',over:'超過料金 小計',final:'最終見込料金',note:'プラン料金には各項目の利用枠が含まれ、上限を超えた分だけ超過料金を加算します。'}
+    :{base:'Plan base fee',storageGB:'Storage overage',encodingGB:'Encoding overage',cdnGB:'CDN overage',drmK:'DRM overage',liveHr:'Live hours overage',sttHr:'Transcription overage',over:'Overage subtotal',final:'Final estimate',note:'The plan fee includes allowances; only usage above each allowance is charged as overage.'};
+  const overRows=Object.keys(overage).map(k=>`<div class="cost-line"><span>${labels[k]}</span><strong>${jpyMoney(overage[k])}</strong></div>`).join('');
+  const hard=mv==='yr'?best.annual.hardLimitExceeded:active.hardLimitExceeded;
+  box.innerHTML=`<div class="cb-title">＋ One VOD + Live ${lang==='zh'?'合併試算':lang==='ja'?'合算プレビュー':'combined preview'}</div>
+    <div><strong>${best.name}</strong> · ${period}</div>
+    <div class="cb-price">${display}</div>
+    <div class="cost-lines">
+      <div class="cost-line"><span>${labels.base}</span><strong>${jpyMoney(baseJPY)}</strong></div>
+      ${overRows}
+      <div class="cost-line subtotal"><span>${labels.over}</span><strong>${jpyMoney(overageJPY)}</strong></div>
+      <div class="cost-line final"><span>${labels.final}</span><strong>${display}</strong></div>
+    </div>
+    <div style="font-size:10px;margin-top:7px;color:${hard?'#b43b3b':'#6c8e87'};">${hard?(lang==='zh'?'⚠ 同時直播數超過最高方案限制，需洽詢 Enterprise。':lang==='ja'?'⚠ 同時ライブ数が上限を超えています。Enterpriseへお問い合わせください。':'⚠ Concurrent live streams exceed plan limits; contact Enterprise.'):labels.note}</div>`;
+}
+ 
+function calc(){
+  updateEncodingSummary();
+  const period=mv==='m2'?'m2':'m1';
+  const u=getModeUsage(oneMode,period);
+  if(oneMode==='vod'&&!sttManual){
+    document.getElementById('stt-hr').value=u.sttHr.toFixed(1);
+  }
+  if(oneMode==='vod'&&!aiManual){
+    document.getElementById('ai-hr').value=u.aiHr.toFixed(1);
+  }
+  if(oneMode==='live'&&!sttManual){
+    document.getElementById('stt-hr').value=u.sttHr.toFixed(1);
+  }
+  if(oneMode==='live'&&!aiManual){
+    document.getElementById('ai-hr').value=u.aiHr.toFixed(1);
+  }
+  if(oneMode==='vod') renderQualityStatus(u);
+ 
+  // Calc all plans
+  const res=PLANS.map((p,i)=>{
+    const c=planTotal(u,p);
+    const name=VIDEO_PLANS[p].name;
+    const annual=mv==='yr'?annualForModePlan(oneMode,p):null;
+    return{p,i,c,name,annual};
+  }).sort((a,b)=>{
+    const ah=mv==='yr'?a.annual.hardLimitExceeded:a.c.hardLimitExceeded;
+    const bh=mv==='yr'?b.annual.hardLimitExceeded:b.c.hardLimitExceeded;
+    if(ah!==bh)return ah?1:-1;
+    return mv==='yr'?a.annual.usd-b.annual.usd:a.c.usd-b.c.usd;
+  });
+ 
+  const best=res[0], alt=res[1], others=res.slice(2);
+ 
+  function fmtMain(usd,jpy){return cur==='usd'?fUSD(usd):fJPY(jpy);}
+  function planCard(r,rank){
+    const cls=rank===0?'best':'alt';
+    const badge=rank===0?tx('badge_best'):tx('badge_alt');
+    const dual=isDual();
+    // Main price = the charged amount (after min floor)
+    const mainPx=fmtMain(r.c.usd,r.c.jpy);
+    // Sub = other currency (if dual)
+    const subPx=dual?(cur==='usd'?fJPY(r.c.jpy):fUSD(r.c.usd)):'';
+    const overPx=cur==='usd'?fUSD(r.c.usageUSD):fJPY(r.c.usageJPY);
+    const usageHint=`<div class="pprice-usage">${lang==='zh'?'超額費':lang==='ja'?'超過料金':'Overage'}: ${overPx}</div>`;
+    return `<div class="plan-big ${cls}">
+      <span class="pbadge">${badge}</span>
+      <div class="pname">${r.name}</div>
+      <div class="pprice">${mainPx}<span style="font-size:13px;font-weight:500;opacity:.6">/mo</span></div>
+      ${subPx?`<div class="pprice-sub">${subPx}</div>`:''}
+      ${usageHint}
+      <div class="pnote">${r.c.hardLimitExceeded?(lang==='zh'?'同時直播數超出本方案':lang==='ja'?'同時ライブ数が上限超過':'Concurrent live streams exceed limit'):(r.c.isMin?(lang==='zh'?'全部用量都在方案內含額度內':lang==='ja'?'すべてプラン内の利用枠内':'All usage is within included allowances'):(lang==='zh'?'基本月費＋超額費':lang==='ja'?'基本料金＋超過料金':'Base fee + overage'))}</div>
+    </div>`;
+  }
+ 
+  document.getElementById('plan-best').innerHTML=planCard(best,0);
+  document.getElementById('plan-alt').innerHTML=planCard(alt,1);
+ 
+  const othHtml=others.map(r=>{
+    const mainPx=fmtMain(r.c.usd,r.c.jpy);
+    const dual=isDual();
+    const subPx=dual?(cur==='usd'?fJPY(r.c.jpy):fUSD(r.c.usd)):'';
+    const usageHint=` <span style="font-size:11px;color:#aab">+ ${lang==='zh'?'超額':lang==='ja'?'超過':'overage'} ${cur==='usd'?fUSD(r.c.usageUSD):fJPY(r.c.usageJPY)}</span>`;
+    return `<div class="plan-small">
+      <span class="ps-name">${r.name}</span>
+      <span><span class="ps-price">${mainPx}</span>${usageHint}${subPx?`<br><span class="ps-sub">${subPx}</span>`:''}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('plan-others').innerHTML=`<div style="margin:6px 0;">${othHtml}</div>`;
+ 
+  const saveBase=mv==='yr'?alt.annual.usd-best.annual.usd:alt.c.usd-best.c.usd;
+  const altBase=mv==='yr'?alt.annual.usd:alt.c.usd;
+  const savePr=showPrice(saveBase);
+  const savePct=altBase>0?(saveBase/altBase*100).toFixed(0):0;
+  const msg=mv==='yr'
+    ?`${lang==='zh'?'年度推薦':lang==='ja'?'年間おすすめ':'Annual recommendation'}: <strong>${best.name}</strong> · ${lang==='zh'?'比第 2 選擇節省':lang==='ja'?'第2候補との差額':'saves vs 2nd choice'} <strong>${savePr.main}</strong>（${savePct}%）`
+    :`${lang==='zh'?'推薦':lang==='ja'?'おすすめ':'Recommended'} <strong>${best.name}</strong> · ${lang==='zh'?'比第 2 選擇節省':lang==='ja'?'第2候補との差額':'saves vs 2nd choice'} <strong>${savePr.main}</strong>（${savePct}%）`;
+  const ie=document.getElementById('plan-insight');
+  ie.innerHTML=msg;
+  ie.className='insight-box ok';
+  renderCombined();
+ 
+  // Annual
+  if(mv==='yr'){
+    // Build annual for each plan
+    function annForPlan(p){
+      return annualForModePlan(oneMode,p);
+    }
+    const bestAnn=annForPlan(best.p);
+    const altAnn=annForPlan(alt.p);
+    function annFmt(a){ return cur==='usd'?fUSD(a.usd):fJPY(a.jpy); }
+    function mFmt(c){ return cur==='usd'?fUSD(c.usd):fJPY(c.jpy); }
+    // Two separate cards for best and alt
+    function annCard(r, ann){
+      const savingsVsAlt = annFmt(bestAnn)===annFmt(altAnn)?'':
+        (cur==='usd'?(bestAnn.usd<altAnn.usd?fUSD(altAnn.usd-bestAnn.usd):fUSD(bestAnn.usd-altAnn.usd)):
+        (bestAnn.jpy<altAnn.jpy?fJPY(altAnn.jpy-bestAnn.jpy):fJPY(bestAnn.jpy-altAnn.jpy)));
+      return `<div class="an-box" style="margin:0;">
+        <div class="an-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>${r.name}</span>
+          ${r===best?`<span style="background:rgba(255,255,255,.2);padding:2px 8px;border-radius:8px;font-size:10px;">${lang==='ja'?'おすすめ':lang==='zh'?'推薦':'Best'}</span>`:''}
+        </div>
+        <div class="an-grid">
+          <div><div class="an-label">${tx('an_m1')}</div><div class="an-val">${mFmt(ann.m1)}</div></div>
+          <div><div class="an-label">${tx('an_m2')}</div><div class="an-val">${mFmt(ann.m2)}</div></div>
+          <div><div class="an-label">${tx('an_yr')}</div><div class="an-val" style="font-size:20px;">${annFmt(ann)}</div></div>
+        </div>
+        <div style="font-size:11px;opacity:.7;margin-top:8px;">${oneMode==='vod'||document.getElementById('live-record-chk').checked
+          ?`${lang==='zh'?'逐月累積 Storage，12 個月實際加總':lang==='ja'?'Storageを月ごとに累積した12ヶ月の実額合計':'12-month actual total with cumulative storage'} · M12 ${mFmt(ann.m12)}`
+          :`= ${mFmt(ann.m1)} + ${mFmt(ann.m2)} × 11`}</div>
+      </div>`;
+    }
+    document.getElementById('annual-box').innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${annCard(best,bestAnn)}
+        ${annCard(alt,altAnn)}
+      </div>`;
+  }
+ 
+  // Breakdown
+  function cvr(icon,lbl,val){return`<div class="cv-row"><span class="cv-k">${icon} ${lbl}</span><span class="cv-v">${val}</span></div>`;}
+  const bu=mv==='yr'?getAnnualUsageSummary(oneMode):u;
+  const rows=[cvr('🧮',lang==='zh'?'GB 換算基準':lang==='ja'?'GB換算基準':'GB conversion','1GB = 1,024MB')];
+  if(oneMode==='vod'){
+    const encFormatLabel=bu.encFormatCount===2?'HLS+DASH':'HLS only';
+    const encPeriodLabel=mv==='yr'?(lang==='zh'?'全年新增':lang==='ja'?'年間追加合計':'annual uploads'):(lang==='zh'?'當月新增':lang==='ja'?'当月追加分':'this month');
+    rows.push(cvr('📦',`${tx('enc_l')} (${bu.encLayers}層・合計${(bu.encTotalKbps/1000).toFixed(2)}Mbps×${bu.vc}本・${encPeriodLabel}×${encFormatLabel})`,`${bu.encGB.toFixed(1)} GB`));
+    const storageLabel=mv==='yr'
+      ?`${tx('stor_l')} (${lang==='zh'?'逐月累積保存・全年合計':lang==='ja'?'月次累積保存・年間合計':'cumulative monthly storage · annual total'})`
+      :`${tx('stor_l')} (${bu.vc}${lang==='en'?' videos · this month':lang==='zh'?'支・當月新增':'本・当月追加分'})`;
+    rows.push(cvr('🗄️',storageLabel,`${bu.storGB.toFixed(1)} ${mv==='yr'?'GB-month':'GB'}`));
+    const qualityLabel=encMode==='720'
+      ?`720p · ${(bu.avgPlaybackKbps/1000).toFixed(2)}Mbps`
+      :`${(bu.avgPlaybackKbps/1000).toFixed(2)}Mbps direct input`;
+    rows.push(cvr('🌐',`${tx('cdn_l')} (${bu.totalPlays.toLocaleString()}回×${bu.watchMin}min · ${qualityLabel})`,`${bu.cdnGB.toFixed(1)} GB`));
+    if(bu.hasDRM) rows.push(cvr('🔐',`${tx('drm_l')} (${bu.totalPlays.toLocaleString()}回)`,`${bu.drmK.toFixed(1)}K req`));
+    rows.push(cvr('🎙️',`${tx('stt_l')} (${bu.vc}本×${bu.vlenMin}min)`,`${bu.sttHr.toFixed(1)} hr`));
+    rows.push(cvr('🤖',`${tx('ai_l')} (${lang==='zh'?'不計入 One 費用':lang==='ja'?'One料金対象外':'excluded from One price'})`,`${bu.aiHr.toFixed(1)} hr`));
+  }else{
+    rows.push(cvr('📡',`${tx('live_l')} processing (${bu.events}場×${bu.durationHr}hr)`,`${bu.liveHr.toFixed(1)} hr`));
+    rows.push(cvr('👥',`Viewer hours (${bu.totalSessions.toLocaleString()} sessions)`,`${bu.viewerHr.toFixed(1)} hr`));
+    rows.push(cvr('🌐',`${tx('cdn_l')} (${bu.watchMin}min @ ${(bu.bitrate/1000).toFixed(2)}Mbps)`,`${bu.cdnGB.toFixed(1)} GB`));
+    if(bu.records) rows.push(cvr('⏺️',lang==='zh'?'直播回放儲存':lang==='ja'?'ライブ録画保存':'Recording storage',`${bu.storGB.toFixed(1)} ${mv==='yr'?'GB-month':'GB'}`));
+    if(bu.hasDRM) rows.push(cvr('🔐',`${tx('drm_l')} (${bu.totalSessions.toLocaleString()} sessions)`,`${bu.drmK.toFixed(1)}K req`));
+    if(bu.hasAI) rows.push(cvr('🎙️',lang==='zh'?'語音轉文字':lang==='ja'?'文字起こし':'Transcription',`${bu.sttHr.toFixed(1)} hr`));
+    if(bu.hasAI) rows.push(cvr('🤖',`AI Insight (${lang==='zh'?'不計入 One 費用':lang==='ja'?'One料金対象外':'excluded from One price'})`,`${bu.aiHr.toFixed(1)} hr`));
+    rows.push(cvr('📺',lang==='zh'?'同時直播數':lang==='ja'?'同時ライブ配信数':'Concurrent live streams',`${bu.concurrent}`));
+    rows.push(cvr('⚡',lang==='zh'?'峰值同時在線（容量參考）':lang==='ja'?'ピーク同時接続（参考）':'Peak concurrency (ref)',`${bu.peak.toLocaleString()}`));
+  }
+  document.getElementById('conv-rows').innerHTML=rows.join('');
+}
+ 
+// ══ AiM ═══════════════════════════════════════════════
+const AIM_STD=[
+  {id:'s', name:'Starter', type:'Low-traffic', jpy:300, usd:1.875, cr_mo:1500, cr_yr:18000},
+  {id:'l', name:'Lite',    type:'Standard',    jpy:700, usd:4.375, cr_mo:3600, cr_yr:43200},
+  {id:'b', name:'Basic',   type:'Standard',    jpy:1300,usd:8.125, cr_mo:6900, cr_yr:82800},
+  {id:'p', name:'Plus',    type:'Standard',    jpy:2500,usd:15.625,cr_mo:13500,cr_yr:162000},
+];
+const AIM_SU=[
+  {id:'mi',name:'Mini',  type:'Skill-up',jpy:880, usd:5.5,   cr_mo:600,  cr_yr:7200},
+  {id:'li',name:'Lite',  type:'Skill-up',jpy:1580,usd:9.875, cr_mo:4200, cr_yr:50400},
+  {id:'ba',name:'Basic', type:'Skill-up',jpy:2180,usd:13.625,cr_mo:7500, cr_yr:90000},
+  {id:'pl',name:'Plus',  type:'Skill-up',jpy:3380,usd:21.125,cr_mo:14100,cr_yr:169200},
+];
+const CR={cdn:20,storage:90,drm:1000,aisk:3000,stt:885,tag:615,quiz:100,chars:3000};
+const SLD=[
+  {k:'cdn', lk:'sl_cdn', u:'GB',    rl:'20 cr/GB',    min:0,max:5000,step:10, rate:CR.cdn},
+  {k:'stor',lk:'sl_stor',u:'GB',    rl:'90 cr/GB',    min:0,max:5000,step:10, rate:CR.storage},
+  {k:'drm', lk:'sl_drm', u:'K req', rl:'1K cr/K',     min:0,max:500, step:1,  rate:CR.drm},
+  {k:'aisk',lk:'sl_aisk',u:'K req', rl:'3K cr/K',     min:0,max:200, step:1,  rate:CR.aisk},
+  {k:'stt', lk:'sl_stt', u:'hr',    rl:'885 cr/hr',   min:0,max:500, step:.5, rate:CR.stt},
+  {k:'tag', lk:'sl_tag', u:'hr',    rl:'615 cr/hr',   min:0,max:500, step:.5, rate:CR.tag},
+  {k:'quiz',lk:'sl_quiz',u:'req',   rl:'100 cr/req',  min:0,max:5000,step:10, rate:CR.quiz},
+  {k:'chars',lk:'sl_chars',u:'Mch', rl:'3K cr/Mchar', min:0,max:100, step:.1, rate:CR.chars},
+];
+let AV={}, totCr=0;
+ 
+function setAimType(t,btn){
+  aimType=t;
+  document.querySelectorAll('[id^=att]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  selPlan=null; renderAimPlans(); updateAimMeta();
+}
+function onSeats(){renderAimPlans(); updateAimMeta(); initAimSliders();}
+ 
+function renderAimPlans(){
+  const seats=Math.max(1,parseInt(document.getElementById('aim-seats').value)||10);
+  const plans=aimType==='std'?AIM_STD:AIM_SU;
+  const cols=plans.length;
+  const grid=document.getElementById('aim-plan-grid');
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  grid.innerHTML=plans.map(p=>{
+    const tUSD=p.usd*seats, tJPY=p.jpy*seats;
+    const crMo=p.cr_mo*seats, crYr=p.cr_yr*seats;
+    const pm=cur==='usd'?fUSD(tUSD):fJPY(tJPY);
+    const ps=cur==='usd'?fJPY(tJPY):fUSD(tUSD);
+    const on=selPlan&&selPlan.id===p.id;
+    return `<div class="ap ${on?'on':''}" onclick="selectPlan('${p.id}')">
+      <div class="ap-name">${p.name} <span style="font-size:10px;color:#8a96a8">(${p.type})</span></div>
+      <div class="ap-price">${pm}<span style="font-size:11px;font-weight:500">/月</span></div>
+      <div class="ap-sub">${ps} · ${cur==='usd'?fUSD(p.usd):fJPY(p.jpy)}/seat</div>
+      <div class="ap-cr">${fK(crMo)} cr/月 · ${fK(crYr)} cr/年</div>
+    </div>`;
+  }).join('');
+}
+ 
+function selectPlan(id){
+  const all=[...AIM_STD,...AIM_SU];
+  selPlan=all.find(p=>p.id===id)||null;
+  renderAimPlans(); updateAimMeta(); initAimSliders();
+}
+ 
+function updateAimMeta(){
+  if(!selPlan){
+    ['am-cost','am-cred','am-ycred'].forEach(id=>document.getElementById(id).textContent='—');
+    totCr=0; return;
+  }
+  const seats=Math.max(1,parseInt(document.getElementById('aim-seats').value)||10);
+  const tUSD=selPlan.usd*seats, tJPY=selPlan.jpy*seats;
+  const crMo=selPlan.cr_mo*seats, crYr=selPlan.cr_yr*seats;
+  totCr=crMo;
+  const main=cur==='usd'?fUSD(tUSD):fJPY(tJPY);
+  const sub=cur==='usd'?fJPY(tJPY):fUSD(tUSD);
+  document.getElementById('am-cost').textContent=main;
+  document.getElementById('am-cost').title=sub;
+  document.getElementById('am-cred').textContent=fK(crMo);
+  document.getElementById('am-ycred').textContent=fK(crYr);
+}
+ 
+function aimStorPerVideo(vl){
+  // 720p only (AiM), HLS+DASH ×2 + original
+  return toGB(5000,vl*60)*2 + toGB(2128,vl*60);
+}
+ 
+function aimCalcMonth(monthNum, seats, vc1, vc2, vl, viewPP, msgPP, quiz, hasDRM){
+  // Fixed (same every month): CDN, DRM, AiSK, AI Quiz
+  // Cumulative (grows each month): Storage, Characters, STT, AI Tagging
+  //   monthNum=1 → uploaded: vc1 total, new: vc1
+  //   monthNum=2 → uploaded: vc1+vc2 total, new: vc2
+  //   monthNum=N → uploaded: vc1+vc2*(N-1) total, new: vc2
+ 
+  const newUploads   = monthNum===1 ? vc1 : vc2;
+  const totalUploaded = vc1 + vc2*(monthNum-1);
+ 
+  // FIXED items
+  const cdnGB  = seats*viewPP*toGB(5000,15*60);
+  const drmK   = hasDRM ? seats*viewPP/1000 : 0;
+  const aiskK  = seats*msgPP/1000;
+  const quizR  = quiz;
+ 
+  // CUMULATIVE items (based on total videos stored so far)
+  const storGB  = totalUploaded * aimStorPerVideo(vl);
+  const charsM  = totalUploaded * vl * 300 / 1e6;  // 300 chars/min
+  const sttHr   = newUploads * vl / 60;             // only new uploads processed
+  const tagHr   = newUploads * vl / 60;             // same as STT
+ 
+  const cr =
+    Math.round(cdnGB)  * CR.cdn     +
+    Math.round(storGB) * CR.storage +
+    Math.round(drmK)   * CR.drm    +
+    Math.round(aiskK)  * CR.aisk   +
+    sttHr  * CR.stt  +
+    tagHr  * CR.tag  +
+    quizR  * CR.quiz +
+    charsM * CR.chars;
+ 
+  return {storGB, cdnGB, drmK, aiskK, sttHr, tagHr, quizR, charsM, cr,
+          newUploads, totalUploaded};
+}
+ 
+function initAimSliders(){
+  if(!selPlan){
+    document.getElementById('aim-sliders').innerHTML='<div style="padding:18px 16px;text-align:center;color:#8a96a8;font-size:14px;">← プランを選択してください</div>';
+    document.getElementById('aim-creds').innerHTML='';
+    return;
+  }
+  const seats=Math.max(1,parseInt(document.getElementById('aim-seats').value)||10);
+  const vc1=gv('aim-vc1'), vc2=gv('aim-vc2');
+  const vl=gv('aim-vl');
+  const viewPP=gv('aim-view');
+  const msgPP=gv('aim-msg');
+  const quiz=gv('aim-quiz');
+ 
+  const hasDRM = document.getElementById('aim-drm-chk').checked;
+ 
+  // Determine which month to show on sliders
+  const monthNum = aimMV==='m2' ? 2 : 1;
+  const m = aimCalcMonth(monthNum, seats, vc1, vc2, vl, viewPP, msgPP, quiz, hasDRM);
+ 
+  // Set slider values from calculated month
+  AV.cdn  = Math.round(m.cdnGB);
+  AV.stor = Math.round(m.storGB);
+  AV.drm  = Math.max(0, Math.round(m.drmK));
+  AV.aisk = Math.max(0, Math.round(m.aiskK));
+  AV.stt  = Math.round(m.sttHr*10)/10;
+  AV.tag  = AV.stt;
+  AV.quiz = quiz;
+  AV.chars= Math.round(m.charsM*100)/100;
+ 
+  // Set slider max based on month view:
+  // m1 → thumb at ~25% (max = value × 4)
+  // m2 → thumb at ~33% (max = value × 3)
+  // yr → thumb at ~70% (max = yearEndValue / 0.7)
+  // This gives room to see Month1→Month2→Annual progression visually
+  const slMultiplier = aimMV==='m1' ? 4 : aimMV==='m2' ? 3 : (1/0.7);
+  SLD.forEach(s=>{
+    const v = AV[s.k];
+    if(v <= 0){
+      // For zero values, use a sensible small max so slider is draggable
+      const zeroDefaults={cdn:200,stor:200,drm:10,aisk:10,stt:10,tag:10,quiz:100,chars:5};
+      s.max = zeroDefaults[s.k]; return;
+    }
+    const raw = v * slMultiplier;
+    // Round to clean number: find order of magnitude, ceil to nearest 1-2-5 step
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const normalized = raw / mag;
+    const niceFactor = normalized <= 1.5 ? 2 : normalized <= 3.5 ? 5 : 10;
+    const snap = Math.ceil(raw / (mag * niceFactor / 10)) * (mag * niceFactor / 10);
+    s.max = Math.max(snap, v + s.step);
+  });
+ 
+  renderSliders();
+  calcAimCreds();
+ 
+  // Annual box
+  if(aimMV==='yr' && totCr>0){
+    // M1 credits + M2 credits × 11
+    const mM1 = aimCalcMonth(1, seats, vc1, vc2, vl, viewPP, msgPP, quiz, hasDRM);
+    const mM2 = aimCalcMonth(2, seats, vc1, vc2, vl, viewPP, msgPP, quiz, hasDRM);
+    const crM1 = mM1.cr;
+    const crM2 = mM2.cr;
+    const annCr = crM1 + crM2*11;
+    const annYr = totCr*12;
+    const over = annCr > annYr;
+    const packs = over ? Math.ceil((annCr-annYr)/50000) : 0;
+    const mM12 = aimCalcMonth(12, seats, vc1, vc2, vl, viewPP, msgPP, quiz, hasDRM);
+    const peakStor = mM12.storGB;
+    const peakChars = mM12.charsM;
+    const totalVids = vc1 + vc2*11;
+    const packStr = cur==='usd' ? fUSD(packs*95) : fJPY(packs*15200);
+    document.getElementById('aim-annual-box').innerHTML=`
+      <div class="an-title">📅 ${selPlan.name} × ${seats} seats — 12ヶ月試算</div>
+      <div class="an-grid">
+        <div>
+          <div class="an-label">Month 1</div>
+          <div class="an-val">${fK(crM1)} credits</div>
+          <div class="an-sub">${((crM1/totCr)*100).toFixed(0)}% of monthly cap</div>
+        </div>
+        <div>
+          <div class="an-label">Month 2+ （代表値）</div>
+          <div class="an-val">${fK(crM2)} credits</div>
+          <div class="an-sub">${((crM2/totCr)*100).toFixed(0)}% of monthly cap</div>
+        </div>
+        <div>
+          <div class="an-label">年間合計 (M1 + M2×11)</div>
+          <div class="an-val" style="font-size:20px;">${fK(annCr)} credits</div>
+          <div class="an-sub">${over?`補充 ${packs}パック 必要 (${packStr})`:`年間容量 ${fK(annYr)} credits 内`}</div>
+        </div>
+      </div>
+      <div style="font-size:14px;font-weight:600;opacity:.9;margin-top:12px;">
+          📦 年末累積 (${totalVids}本): Storage ${peakStor.toFixed(0)} GB &nbsp;·&nbsp; Characters ${peakChars.toFixed(1)} Mchar
+        </div>`;
+  }
+}
+ 
+function renderSliders(){
+  document.getElementById('aim-sliders').innerHTML=SLD.map(s=>{
+    const v=AV[s.k];
+    const disp=s.step<1?parseFloat(v).toFixed(1):Math.round(v);
+    const cr=Math.round(v*s.rate);
+    const pct=totCr>0?cr/totCr*100:0;
+    const cls=pct>40?'over':pct>25?'warn':'';
+    return `<div class="sl-row">
+      <div><div class="sl-name">${tx(s.lk)}</div><div class="sl-rate">${s.rl}</div></div>
+      <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}"
+        id="sl-${s.k}" oninput="onSl('${s.k}',this.value)">
+      <div class="sl-vb"><div class="sl-v" id="sv-${s.k}">${disp}</div><div class="sl-u">${s.u}</div></div>
+      <div class="sl-cr ${cls}" id="sc-${s.k}">${fK(cr)} credits</div>
+    </div>`;
+  }).join('');
+}
+ 
+function onSl(k,v){
+  AV[k]=parseFloat(v);
+  const s=SLD.find(x=>x.k===k);
+  document.getElementById('sv-'+k).textContent=s.step<1?parseFloat(v).toFixed(1):Math.round(parseFloat(v));
+  calcAimCreds();
+}
+ 
+function calcAimCreds(){
+  if(!totCr||!selPlan)return;
+ 
+  // Monthly credits consumed from current sliders
+  let usedMonth=0;
+  SLD.forEach(s=>{
+    const cr=Math.round(AV[s.k]*s.rate); usedMonth+=cr;
+    const el=document.getElementById('sc-'+s.k);
+    if(!el)return;
+    const pct=totCr>0?cr/totCr*100:0;
+    el.textContent=fK(cr)+' credits';
+    el.className='sl-cr '+(pct>40?'over':pct>25?'warn':'');
+  });
+ 
+  // For annual view: use M1+M2×11 as numerator, totCr×12 as denominator
+  let used, cap, capLabel, isAnnual=false;
+  if(aimMV==='yr'){
+    isAnnual=true;
+    const seats=Math.max(1,parseInt(document.getElementById('aim-seats').value)||10);
+    const vc1=gv('aim-vc1'),vc2=gv('aim-vc2'),vl=gv('aim-vl');
+    const viewPP=gv('aim-view'),msgPP=gv('aim-msg'),quiz=gv('aim-quiz');
+    const hasDRM=document.getElementById('aim-drm-chk').checked;
+    const mM1=aimCalcMonth(1,seats,vc1,vc2,vl,viewPP,msgPP,quiz,hasDRM);
+    const mM2=aimCalcMonth(2,seats,vc1,vc2,vl,viewPP,msgPP,quiz,hasDRM);
+    used=mM1.cr+mM2.cr*11;  // M1 + M2×11
+    cap=totCr*12;            // 年間総容量
+    capLabel='年間';
+  } else {
+    used=usedMonth;
+    cap=totCr;
+    capLabel='月間';
+  }
+ 
+  const pct=Math.min(used/cap*100,150);
+  const rem=cap-used;
+  const fc=pct<80?'f-ok':pct<100?'f-warn':'f-over';
+  const sc=pct<80?'s-ok':pct<100?'s-warn':'s-over';
+  const pc=pct<80?'#0a84c8':pct<100?'#ef9f27':'#e84040';
+  const n=Math.ceil(Math.abs(rem)/50000);
+  const packCost=`${n}×($95/¥15,200)`;
+  let msg;
+  if(pct<80) msg=T[lang].cr_ok(fK(rem),(100-pct).toFixed(0));
+  else if(pct<100) msg=T[lang].cr_warn(fK(rem));
+  else msg=T[lang].cr_over(fK(Math.abs(rem)),n,packCost);
+ 
+  document.getElementById('aim-creds').innerHTML=`
+    <div class="cr-wrap">
+      <div class="cr-head">
+        <span class="cr-lbl">${fK(used)} / ${fK(cap)} credits${isAnnual?' (年間)':''}</span>
+        <span class="cr-pct" style="color:${pc}">${Math.min(pct,100).toFixed(1)}%</span>
+      </div>
+      <div class="cr-track"><div class="cr-fill ${fc}" style="width:${Math.min(pct,100).toFixed(1)}%"></div></div>
+      <div class="sbox ${sc}">${isAnnual?'📅 年間: M1 + M2×11 ':''}${msg}</div>
+    </div>`;
+ 
+  const adn=document.getElementById('aim-addon');
+  if(pct>=100){
+    adn.style.display='block';
+    const packPrice=cur==='usd'?fUSD(n*95):fJPY(n*15200);
+    adn.innerHTML=`<div class="addon">💡 <strong>Points add-on</strong>: 5万pts = ${cur==='usd'?'$95':'¥15,200'}<br>必要: <strong>${n}パック</strong> (${packPrice})</div>`;
+  } else {adn.style.display='none';}
+}
+ 
+ 
+ 
+// ══════════════════════════════════════════════════════
+//  Credits 逆算プランナー
+// ══════════════════════════════════════════════════════
+let aimMode = 'plan';
+ 
+function setAimMode(mode, btn){
+  aimMode = mode;
+  document.querySelectorAll('.amt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('aim-plan-mode').style.display = mode==='plan'?'block':'none';
+  document.getElementById('aim-rev-mode').style.display  = mode==='rev'?'block':'none';
+  if(mode==='rev') calcRev();
+}
+ 
+const CR_R = {cdn:20, stor:90, drm:1000, aisk:3000, stt:885, tag:615, quiz:100, chars:3000};
+ 
+// Flexible item allocation ratios (0..100, sum of flex = 100)
+let revFlex = {cdn:40, aisk:35, quiz:15, chars:10};
+ 
+// Video equiv helpers
+// 1 GB = 1,024 MB billing conversion
+// Storage: 720p 5Mbps × HLS+DASH + 2.128Mbps original
+// CDN: 720p 5Mbps = 2.197265625 GB/hr viewing
+const GB_PER_HR_STOR = 5.3296875;
+const GB_PER_HR_CDN  = 2.197265625;
+ 
+function storToVideos(gb, avgMinPerVideo){
+  if(!avgMinPerVideo) return 0;
+  const hrPerVideo = avgMinPerVideo / 60;
+  return gb / (hrPerVideo * GB_PER_HR_STOR);
+}
+function cdnToViewHr(gb){ return gb / GB_PER_HR_CDN; }
+ 
+function calcRev(){
+  const totalCr = parseFloat(document.getElementById('rev-cr').value)    || 45000;
+  const vodHr   = parseFloat(document.getElementById('rev-vod').value)    || 0;
+  const users   = parseFloat(document.getElementById('rev-users').value)  || 100;
+  const avgMin  = 20; // assume 20min avg video for equiv calc
+ 
+  // VOD-fixed credits
+  const sttCr   = vodHr * CR_R.stt;
+  const tagCr   = vodHr * CR_R.tag;
+  const storGB  = vodHr * GB_PER_HR_STOR;
+  const storCr  = Math.round(storGB) * CR_R.stor;
+  const charsM  = vodHr * avgMin * 300 / 1e6; // 300 chars/min
+  const charsCr = charsM * CR_R.chars;
+  const vodFixed = sttCr + tagCr + storCr + charsCr;
+  const remaining = Math.max(0, totalCr - vodFixed);
+ 
+  // Status
+  const statusEl = document.getElementById('rev-status');
+  if(vodFixed > totalCr){
+    statusEl.innerHTML=`<div class="rev-warn">${T[lang].rev_warn_over(fK(Math.round(vodFixed)))}</div>`;
+  } else {
+    statusEl.innerHTML=`<div class="rev-ok">${T[lang].rev_ok_msg(fK(Math.round(vodFixed)), fK(Math.round(remaining)))}</div>`;
+  }
+ 
+  // Flex allocation from revFlex ratios
+  const flexTotal = Object.values(revFlex).reduce((s,v)=>s+v,0)||100;
+  const flexCr = {};
+  Object.keys(revFlex).forEach(k=>{ flexCr[k] = (revFlex[k]/flexTotal)*remaining; });
+ 
+  // Build full alloc
+  const alloc = {
+    stt:   {cr:sttCr,            val:vodHr,           unit:'hr',    fixed:true},
+    tag:   {cr:tagCr,            val:vodHr,           unit:'hr',    fixed:true},
+    stor:  {cr:storCr,           val:storGB,          unit:'GB',    fixed:true},
+    chars: {cr:charsCr,          val:charsM,          unit:'Mchar', fixed:true},
+    cdn:   {cr:flexCr.cdn||0,    val:(flexCr.cdn||0)/CR_R.cdn,  unit:'GB',    fixed:false},
+    aisk:  {cr:flexCr.aisk||0,   val:(flexCr.aisk||0)/CR_R.aisk*1000, unit:'回', fixed:false},
+    quiz:  {cr:flexCr.quiz||0,   val:(flexCr.quiz||0)/CR_R.quiz, unit:'回',   fixed:false},
+  };
+ 
+  // Render allocation rows with real sliders for flex items
+  const ORDER = ['stt','tag','stor','cdn','aisk','quiz','chars'];
+  const allocEl = document.getElementById('rev-alloc-rows');
+  const COLORS = {stt:'#0a84c8',tag:'#00b4a0',stor:'#4a9ede',cdn:'#7bc5f0',aisk:'#ef9f27',quiz:'#e84040',chars:'#8a96a8'};
+  const NAMES  = {stt:'STT',tag:'AI Tagging',stor:'Storage',cdn:'CDN',aisk:'AiSK Messages',quiz:'AI Gen Quiz',chars:'Characters'};
+ 
+  allocEl.innerHTML = ORDER.map(k=>{
+    const a = alloc[k];
+    const pct = totalCr>0 ? (a.cr/totalCr*100) : 0;
+    const isFixed = a.fixed;
+ 
+    // Format value with equivalent
+    let valStr='', equivStr='';
+    if(k==='cdn'){
+      const gb=a.val; const viewHr=cdnToViewHr(gb);
+      valStr=`${gb.toFixed(0)} GB`;
+      equivStr=`≈ 視聴 ${viewHr.toFixed(0)}hr / 1人なら${(viewHr/users).toFixed(1)}hr/月`;
+    } else if(k==='stor'){
+      const gb=a.val;
+      const vids=storToVideos(gb,avgMin);
+      valStr=`${gb.toFixed(0)} GB`;
+      equivStr=`≈ ${avgMin}分動画 ${vids.toFixed(0)}本分`;
+    } else if(k==='stt'||k==='tag'){
+      valStr=`${a.val.toFixed(1)} hr`;
+      equivStr=`≈ ${avgMin}分動画 ${(a.val/(avgMin/60)).toFixed(0)}本分`;
+    } else if(k==='aisk'){
+      valStr=`${Math.round(a.val).toLocaleString()} 回`;
+      equivStr=`≈ 1人 ${(a.val/users).toFixed(0)}回/月`;
+    } else if(k==='quiz'){
+      valStr=`${Math.round(a.val).toLocaleString()} 回`;
+      equivStr=`≈ 1人 ${(a.val/users).toFixed(1)}回/月`;
+    } else if(k==='chars'){
+      valStr=`${a.val.toFixed(2)} Mchar`;
+      equivStr=`≈ ${avgMin}分動画 ${(a.val*1e6/(avgMin*300)).toFixed(0)}本分`;
+    }
+ 
+    const crStr = fK(Math.round(a.cr))+' credits';
+ 
+    if(isFixed){
+      // Fixed: bar only, no slider
+      return `<div class="rev-alloc-row">
+        <div class="rev-alloc-name" style="width:140px;">${NAMES[k]} <span style="font-size:9px;color:#0a84c8;background:#e8f4fd;padding:1px 5px;border-radius:4px;">VOD固定</span></div>
+        <div style="flex:1;">
+          <div class="rev-alloc-bar-wrap"><div class="rev-alloc-bar" style="width:${Math.min(pct,100).toFixed(1)}%;background:${COLORS[k]};opacity:.55;"></div></div>
+          <div style="font-size:10px;color:#8a96a8;margin-top:2px;">${equivStr}</div>
+        </div>
+        <div class="rev-alloc-val">${valStr}</div>
+        <div class="rev-alloc-cr">${crStr}</div>
+      </div>`;
+    } else {
+      // Flex: real range slider
+      const sliderMax = Math.max(100, Math.round(revFlex[k]*2));
+      return `<div class="rev-alloc-row">
+        <div class="rev-alloc-name" style="width:140px;">${NAMES[k]}</div>
+        <div style="flex:1;">
+          <input type="range" min="0" max="${sliderMax}" step="1" value="${Math.round(revFlex[k])}"
+            id="rev-sl-${k}" oninput="onRevSl('${k}',this.value)">
+          <div style="font-size:10px;color:#0a84c8;margin-top:2px;">${equivStr}</div>
+        </div>
+        <div class="rev-alloc-val" id="rev-val-${k}">${valStr}</div>
+        <div class="rev-alloc-cr" id="rev-cr-${k}">${crStr}</div>
+      </div>`;
+    }
+  }).join('');
+ 
+  // Per-user panel
+  const cdnGB     = alloc.cdn.val;
+  const viewHrTot = cdnToViewHr(cdnGB);
+  const viewHrPP  = users>0 ? viewHrTot/users : 0;
+  const aiskPP    = users>0 ? alloc.aisk.val/users : 0;
+  const quizPP    = users>0 ? alloc.quiz.val/users : 0;
+ 
+  document.getElementById('rev-per-user').innerHTML=`
+    <div class="rpu-title">👤 1人あたり月間利用量（${users.toLocaleString()}人で分割）</div>
+    <div class="rev-per-user-grid">
+      <div class="rpu-item">
+        <div class="rpu-label">${tx('rev_per_watch')}</div>
+        <div class="rpu-val">${viewHrPP.toFixed(1)} hr</div>
+        <div class="rpu-sub">≈ ${(viewHrPP/(avgMin/60)).toFixed(0)}本 @${avgMin}分</div>
+      </div>
+      <div class="rpu-item">
+        <div class="rpu-label">${tx('rev_per_aisk')}</div>
+        <div class="rpu-val">${Math.round(aiskPP)} 回</div>
+        <div class="rpu-sub">月間合計 ${Math.round(alloc.aisk.val).toLocaleString()} 回</div>
+      </div>
+      <div class="rpu-item">
+        <div class="rpu-label">${tx('rev_per_quiz')}</div>
+        <div class="rpu-val">${quizPP.toFixed(1)} 回</div>
+        <div class="rpu-sub">月間合計 ${Math.round(alloc.quiz.val)} 回</div>
+      </div>
+    </div>`;
+ 
+  // Max table with equivalent units
+  const maxItems = [
+    {k:'stt',  label:'STT',           max:totalCr/CR_R.stt,  fmt:v=>`${v.toFixed(1)} hr（${(v/(avgMin/60)).toFixed(0)}本 @${avgMin}分）`},
+    {k:'tag',  label:'AI Tagging',    max:totalCr/CR_R.tag,  fmt:v=>`${v.toFixed(1)} hr（${(v/(avgMin/60)).toFixed(0)}本 @${avgMin}分）`},
+    {k:'stor', label:'Storage',       max:totalCr/CR_R.stor, fmt:v=>`${v.toFixed(0)} GB（${(v/GB_PER_HR_STOR).toFixed(0)}hr分 / ${(v/(GB_PER_HR_STOR*avgMin/60)).toFixed(0)}本 @${avgMin}分）`},
+    {k:'cdn',  label:'CDN',           max:totalCr/CR_R.cdn,  fmt:v=>`${v.toFixed(0)} GB（視聴 ${cdnToViewHr(v).toFixed(0)}hr / 1人${(cdnToViewHr(v)/users).toFixed(1)}hr）`},
+    {k:'aisk', label:'AiSK Messages', max:totalCr/CR_R.aisk*1000, fmt:v=>`${Math.round(v).toLocaleString()} 回（1人 ${(v/users).toFixed(0)}回）`},
+    {k:'quiz', label:'AI Gen Quiz',   max:totalCr/CR_R.quiz, fmt:v=>`${Math.round(v).toLocaleString()} 回（1人 ${(v/users).toFixed(1)}回）`},
+    {k:'chars',label:'Characters',    max:totalCr/CR_R.chars,fmt:v=>`${v.toFixed(1)} Mchar（${avgMin}分動画 ${(v*1e6/(avgMin*300)).toFixed(0)}本）`},
+  ];
+  document.getElementById('rev-max-grid').innerHTML = maxItems.map(it=>`
+    <div class="rev-item">
+      <div class="ri-label">${it.label}</div>
+      <div class="ri-max" style="font-size:13px;">${it.fmt(it.max)}</div>
+      <div class="ri-rate">${CR_R[it.k]?.toLocaleString()||''} cr/${it.k==='aisk'?'K回':it.k==='quiz'?'回':it.k==='chars'?'Mchar':it.k==='stor'||it.k==='cdn'?'GB':'hr'}</div>
+    </div>`).join('');
+ 
+  // Suggest plan
+  const suitable = [...AIM_STD,...AIM_SU].filter(p=>p.cr_mo>=totalCr).sort((a,b)=>a.cr_mo-b.cr_mo);
+  const cheapest = suitable[0];
+  const planEl = document.getElementById('rev-plan-content');
+  if(cheapest){
+    const seats=10;
+    const cost=cheapest.seat_jpy*seats;
+    planEl.innerHTML=`<div style="font-size:14px;font-weight:600;color:#1a1d23;margin-bottom:6px;">${cheapest.name} <span style="font-size:11px;color:#8a96a8;">(${cheapest.type})</span></div>
+      <div style="font-size:13px;color:#4a5568;line-height:1.9;">
+        月間 <strong>${fK(cheapest.cr_mo*seats)} credits</strong>（${seats}seats）<br>
+        月額: <strong>${fJPY(cost)}</strong>（¥${cheapest.seat_jpy}/seat）<br>
+        年間: <strong>${fJPY(cost*12)}</strong>
+      </div>`;
+  } else {
+    planEl.innerHTML=`<div style="font-size:13px;color:#4a5568;">月間 ${fK(totalCr)} creditsを超えるプランはEnterpriseへお問い合わせください。</div>`;
+  }
+}
+ 
+function onRevSl(k, val){
+  revFlex[k] = parseFloat(val);
+  calcRev();
+}
+ 
+// Init
+applyI18n();
+updateQualityMode();
+calc();
+ 
+ 
+// ══════════════════════════════════════════════════════
+//  Quote / 見積書
+// ══════════════════════════════════════════════════════
+let quoteNo = null;
+let qView = 'm1';
+let addonCount = 0;
+ 
+function genQuoteNo(){
+  const d=new Date();
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const rand=Math.random().toString(36).substr(2,4).toUpperCase();
+  return `KKBXJP-I01-${y}${m}${rand}`;
+}
+ 
+function openQuote(){
+  if(!quoteNo) quoteNo=genQuoteNo();
+  // Init addon rows if empty
+  if(addonCount===0){addAddonRow();addAddonRow();addAddonRow();}
+  renderAutoItems();
+  renderQuote();
+  document.getElementById('quote-modal').classList.add('open');
+}
+function closeQuote(){
+  document.getElementById('quote-modal').classList.remove('open');
+}
+function setQView(v,btn){
+  qView=v;
+  document.querySelectorAll('.qvt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderAutoItems();
+  renderQuote();
+}
+function onSubjSel(){
+  const v=document.getElementById('q-subj-sel').value;
+  const wrap=document.getElementById('q-subj-custom-wrap');
+  const inp=document.getElementById('q-subj');
+  if(v==='custom'){wrap.style.display='block';inp.value='';}
+  else{
+    wrap.style.display='none';
+    const map={one:'BlendVision One 導入・運用費のご案内',aim:'BlendVision AiM PoC ご利用料',both:'BlendVision One / AiM 導入・運用費のご案内'};
+    inp.value=map[v]||'';
+  }
+  renderQuote();
+}
+ 
+function addAddonRow(){
+  addonCount++;
+  const id=addonCount;
+  const row=document.createElement('div');
+  row.className='addon-row';
+  row.id=`addon-${id}`;
+  row.innerHTML=`
+    <input type="text" placeholder="品目名" id="ai-name-${id}" oninput="renderQuote()">
+    <input type="number" placeholder="1" id="ai-qty-${id}" value="1" oninput="renderQuote()">
+    <input type="text" placeholder="月" id="ai-unit-${id}" oninput="renderQuote()">
+    <input type="number" placeholder="0" id="ai-price-${id}" value="0" oninput="renderQuote()">
+    <button class="addon-del" onclick="delAddonRow(${id})">×</button>`;
+  document.getElementById('addon-rows').appendChild(row);
+  renderQuote();
+}
+function delAddonRow(id){
+  const el=document.getElementById(`addon-${id}`);
+  if(el) el.remove();
+  renderQuote();
+}
+ 
+function getAddonRows(){
+  const rows=[];
+  document.querySelectorAll('.addon-row').forEach(row=>{
+    const id=row.id.replace('addon-','');
+    const name=document.getElementById(`ai-name-${id}`)?.value||'';
+    const qty=parseFloat(document.getElementById(`ai-qty-${id}`)?.value)||1;
+    const unit=document.getElementById(`ai-unit-${id}`)?.value||'月';
+    const price=parseFloat(document.getElementById(`ai-price-${id}`)?.value)||0;
+    if(name||price>0) rows.push({name,qty,unit,price,total:qty*price});
+  });
+  return rows;
+}
+ 
+function renderAutoItems(){
+  // Get current best plan cost from calc
+  const el=document.getElementById('q-auto-items');
+  if(!el) return;
+  const plans=PLANS;
+  // Find best
+  const u1=getModeUsage(oneMode,'m1');
+  const res=plans.map(p=>{
+    const c=planTotal(u1,p);
+    const nm=VIDEO_PLANS[p].name;
+    const annual=annualForModePlan(oneMode,p);
+    return{p,c,nm,annual};
+  }).sort((a,b)=>{
+    const ah=qView==='annual'?a.annual.hardLimitExceeded:a.c.hardLimitExceeded;
+    const bh=qView==='annual'?b.annual.hardLimitExceeded:b.c.hardLimitExceeded;
+    if(ah!==bh)return ah?1:-1;
+    return qView==='annual'?a.annual.usd-b.annual.usd:a.c.usd-b.c.usd;
+  });
+  const best=res[0];
+ 
+  let m1jpy=best.c.jpy;
+  const u2=getModeUsage(oneMode,'m2');
+  const c2=planTotal(u2,best.p);
+  const m2jpy=c2.jpy;
+  const annJpy=best.annual.jpy;
+ 
+  let dispAmt;
+  if(qView==='m1') dispAmt=m1jpy;
+  else if(qView==='monthly') dispAmt=m2jpy;
+  else dispAmt=annJpy;
+ 
+  el.innerHTML=`<strong>One ${oneMode==='vod'?'VOD':'Live'} · ${best.nm}</strong> — ${qView==='m1'?'首月':qView==='monthly'?'月次':'年約'}: <strong>${fJPY(dispAmt)}</strong>
+    <br><span style="color:#8a96a8;font-size:11px;">首月 ${fJPY(m1jpy)} / 次月以降 ${fJPY(m2jpy)}/月 / 年約 ${fJPY(annJpy)}</span>`;
+ 
+  return{planName:`One ${oneMode==='vod'?'VOD':'Live'} · ${best.nm}`, dispAmt, m1jpy, m2jpy, annJpy};
+}
+ 
+function getSubject(){
+  const sel=document.getElementById('q-subj-sel')?.value;
+  if(sel==='custom') return document.getElementById('q-subj')?.value||'';
+  const map={one:'BlendVision One 導入・運用費のご案内',aim:'BlendVision AiM PoC ご利用料',both:'BlendVision One / AiM 導入・運用費のご案内'};
+  return map[sel]||'';
+}
+ 
+function renderQuote(){
+  const info=renderAutoItems()||{planName:'—',dispAmt:0,m1jpy:0,m2jpy:0,annJpy:0};
+  const client=document.getElementById('q-client')?.value||'（未記入）';
+  const rep=document.getElementById('q-rep')?.value||'';
+  const tel=document.getElementById('q-tel')?.value||'';
+  const subj=getSubject()||'BlendVision サービス導入のご案内';
+  const noteVal=document.getElementById('q-note')?.value||'';
+  const addons=getAddonRows();
+  const today=new Date();
+  const dateStr=`${today.getFullYear()}/${today.getMonth()+1}/${today.getDate()}`;
+  const expDate=new Date(today); expDate.setDate(today.getDate()+30);
+  const expStr=`${expDate.getFullYear()}/${expDate.getMonth()+1}/${expDate.getDate()}`;
+ 
+  const viewLabel=qView==='m1'?'首月':qView==='monthly'?'月次':'年約';
+  const viewUnit=qView==='annual'?'年（×12）':'月';
+ 
+  // Base item
+  const baseAmt=info.dispAmt;
+  const baseRow=`<tr><td><strong>${info.planName}</strong><br><span style="font-size:10px;color:#666;">${viewLabel}プラットフォーム基本料金</span></td><td style="text-align:right">1</td><td style="text-align:right">${viewUnit}</td><td style="text-align:right">${fJPY(baseAmt)}</td><td style="text-align:right">${fJPY(baseAmt)}</td></tr>`;
+ 
+  // Addon rows
+  const addonRows=addons.map(a=>`<tr><td>${a.name}</td><td style="text-align:right">${a.qty}</td><td style="text-align:right">${a.unit}</td><td style="text-align:right">${fJPY(a.price)}</td><td style="text-align:right">${fJPY(a.total)}</td></tr>`).join('');
+ 
+  const subtotal=baseAmt+addons.reduce((s,a)=>s+a.total,0);
+  const tax=Math.round(subtotal*0.1);
+  const grand=subtotal+tax;
+ 
+  const breakdownHTML=qView!=='annual'?`
+    <div class="qp-breakdown">
+      <div><span>首月</span><span>${fJPY(info.m1jpy)}</span></div>
+      <div><span>次月以降（月次）</span><span>${fJPY(info.m2jpy)}</span></div>
+      <div><span>年約合計（首月＋次月×11）</span><span><strong>${fJPY(info.annJpy)}</strong></span></div>
+    </div>`:
+    `<div class="qp-breakdown">
+      <div><span>首月</span><span>${fJPY(info.m1jpy)}</span></div>
+      <div><span>次月以降（月次）</span><span>${fJPY(info.m2jpy)}</span></div>
+      <div><span><strong>年約合計</strong></span><span><strong>${fJPY(info.annJpy)}</strong></span></div>
+    </div>`;
+ 
+  const html=`
+  <div class="qp-header">
+    <div>
+      <div class="qp-logo">Blend<span>Vision</span></div>
+      <div style="font-size:9px;letter-spacing:.08em;color:#8a96a8;margin-top:2px;">SMART MEDIA SOLUTION</div>
+    </div>
+    <div>
+      <div class="qp-title">御見積書</div>
+      <div class="qp-meta">
+        発行日：${dateStr}<br>
+        No.：${quoteNo}<br>
+        有効期限：${expStr}
+      </div>
+    </div>
+  </div>
+ 
+  <div class="qp-parties">
+    <div>
+      <div class="qp-party-label">お客様</div>
+      <div class="qp-party-name">${client} 御中</div>
+    </div>
+    <div>
+      <div class="qp-party-label">発行者</div>
+      <div class="qp-party-name">KKCompany Japan 合同会社</div>
+      <div class="qp-party-info">〒150-6233 東京都渋谷区桜丘町1-1<br>渋谷サクラステージSHIBUYAタワー 33F<br>${rep}　TEL: ${tel}</div>
+    </div>
+  </div>
+ 
+  <div class="qp-subject">件名：<span>${subj}</span></div>
+ 
+  <table class="qp-table">
+    <thead><tr><th>明細</th><th>数量</th><th>単位</th><th>単価</th><th>金額</th></tr></thead>
+    <tbody>${baseRow}${addonRows}</tbody>
+  </table>
+ 
+  <div class="qp-totals">
+    <div><span>小計</span><span>${fJPY(subtotal)}</span></div>
+    <div><span>消費税（10%）</span><span>${fJPY(tax)}</span></div>
+    <div class="grand"><span>御見積金額（税込）</span><span>${fJPY(grand)}</span></div>
+  </div>
+ 
+  ${breakdownHTML}
+ 
+  ${noteVal?`<div class="qp-breakdown"><strong>備考</strong><br>${noteVal.replace(/\n/g,'<br>')}</div>`:''}
+ 
+  <div class="qp-footer">
+    ・本お見積り有効期限は発行日から30日となります。<br>
+    ・表示価格はすべて税抜き価格です（消費税別途）。<br>
+    ・プラットフォームの使用状況に応じて、基本料金を超過した場合、超過分を加算した料金を請求させていただきます。<br>
+    REF: ${quoteNo}　　　　　　　　　　　　　　　　　　　KKCOMPANY JAPAN • ${today.getFullYear()}
+  </div>
+ 
+  <div class="qp-sign">
+    <div>
+      <div style="font-size:10px;color:#8a96a8;margin-bottom:6px;">承認者</div>
+      <div class="qp-sign-box"></div>
+    </div>
+    <div>
+      <div style="font-size:10px;color:#8a96a8;margin-bottom:6px;">担当者</div>
+      <div class="qp-sign-box" style="font-size:11px;padding-top:8px;">${rep}<br>${tel}</div>
+    </div>
+  </div>`;
+ 
+  document.getElementById('quote-preview').innerHTML=html;
+}
+ 
+function printQuote(){
+  const html=document.getElementById('quote-preview').innerHTML;
+  const pa=document.getElementById('print-area');
+  pa.innerHTML=`<div class="qp" style="max-width:800px;margin:0 auto;">${html}</div>`;
+  pa.style.display='block';
+  window.print();
+  pa.style.display='none';
+}
+ 
+// Close modal on overlay click (modal markup is declared after this script)
+document.addEventListener('DOMContentLoaded',()=>{
+  const overlay=document.getElementById('quote-modal');
+  if(overlay) overlay.addEventListener('click',function(e){
+    if(e.target===this) closeQuote();
+  });
+});
+ 
+</script>
+ 
+<!-- ═══ Quote Modal ═══ -->
+<div class="modal-overlay" id="quote-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📄 <span id="qm-title">見積書を生成</span></h3>
+      <button class="modal-close" onclick="closeQuote()">×</button>
+    </div>
+    <div class="modal-body">
+ 
+      <!-- LEFT: inputs -->
+      <div class="modal-inputs">
+ 
+        <div class="qf-sec">発行者情報</div>
+        <div class="qf-row">
+          <div class="qf"><label>担当者名</label><input id="q-rep" value="" placeholder="担当者名" oninput="renderQuote()"></div>
+          <div class="qf"><label>TEL</label><input id="q-tel" value="" placeholder="電話番号" oninput="renderQuote()"></div>
+        </div>
+ 
+        <div class="qf-sec">客先情報</div>
+        <div class="qf-row full">
+          <div class="qf"><label>客先会社名</label><input id="q-client" placeholder="株式会社〇〇" oninput="renderQuote()"></div>
+        </div>
+ 
+        <div class="qf-sec">件名</div>
+        <div class="qf-row full">
+          <div class="qf">
+            <label>件名テンプレート</label>
+            <select id="q-subj-sel" onchange="onSubjSel()">
+              <option value="custom">自由入力</option>
+              <option value="one">BlendVision One 導入・運用費のご案内</option>
+              <option value="aim">BlendVision AiM PoC ご利用料</option>
+              <option value="both">BlendVision One / AiM 導入・運用費のご案内</option>
+            </select>
+          </div>
+        </div>
+        <div class="qf-row full" id="q-subj-custom-wrap">
+          <div class="qf"><label>件名（自由入力）</label><input id="q-subj" placeholder="件名を入力" oninput="renderQuote()"></div>
+        </div>
+ 
+        <div class="qf-sec">表示モード</div>
+        <div class="qf-view-tog">
+          <button class="qvt on" onclick="setQView('m1',this)">Month 1</button>
+          <button class="qvt" onclick="setQView('monthly',this)">月次</button>
+          <button class="qvt" onclick="setQView('annual',this)">年約（×12）</button>
+        </div>
+ 
+        <div class="qf-sec">明細（プラン費用・自動入力）</div>
+        <div style="font-size:11px;color:#8a96a8;margin-bottom:8px;">試算結果から自動入力されます</div>
+        <div id="q-auto-items" style="background:#f7f8fb;border-radius:7px;padding:10px 12px;font-size:12px;color:#4a5568;margin-bottom:10px;line-height:1.9;"></div>
+ 
+        <div class="qf-sec">附加項目（任意）</div>
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr 24px;gap:6px;margin-bottom:4px;">
+          <span style="font-size:10px;color:#8a96a8;">品目</span>
+          <span style="font-size:10px;color:#8a96a8;">数量</span>
+          <span style="font-size:10px;color:#8a96a8;">単位</span>
+          <span style="font-size:10px;color:#8a96a8;">単価(JPY)</span>
+          <span></span>
+        </div>
+        <div id="addon-rows"></div>
+        <button class="add-row-btn" onclick="addAddonRow()">＋ 行を追加</button>
+ 
+        <div class="qf-sec">備考</div>
+        <div class="qf-row full">
+          <div class="qf"><textarea id="q-note" rows="3" placeholder="例：DRMリクエスト数超過分は別途加算" oninput="renderQuote()"></textarea></div>
+        </div>
+ 
+      </div><!-- /modal-inputs -->
+ 
+      <!-- RIGHT: preview -->
+      <div class="modal-preview">
+        <div class="qp" id="quote-preview"></div>
+        <button class="print-btn" onclick="printQuote()">🖨️ 印刷 / PDF保存</button>
+      </div>
+ 
+    </div>
+  </div>
+</div>
+ 
+<!-- Print area (hidden, used for printing) -->
+<div id="print-area" style="display:none;"></div>
+ 
+</body>
+</html>
